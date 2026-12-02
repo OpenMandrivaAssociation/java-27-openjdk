@@ -1,7 +1,7 @@
-diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java
---- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java	2026-12-02 10:31:17.222972237 +0100
-@@ -0,0 +1,102 @@
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtArrowIcon.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtArrowIcon.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtArrowIcon.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtArrowIcon.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,63 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
 + * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
@@ -29,19 +29,151 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtBut
 +
 +package com.sun.java.swing.plaf.qt;
 +
-+import java.awt.Color;
-+import java.awt.FontMetrics;
++import java.awt.Component;
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import javax.swing.Icon;
++
++final class QtArrowIcon implements Icon {
++	private final int control;
++	private final int size;
++
++	QtArrowIcon(int control) {
++		this.control = control;
++		int metric = QtNative.metric(QtNative.PM_ARROW_SIZE);
++		this.size = Math.max(10, metric);
++	}
++
++	@Override
++	public void paintIcon(Component component, Graphics g, int x, int y) {
++		Graphics2D g2 = (Graphics2D) g.create();
++		try {
++			g2.translate(x, y);
++			QtImages.paint(g2, size, size, control, QtState.of(component), 0, 0, 0, 0, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	@Override
++	public int getIconWidth() {
++		return size;
++	}
++
++	@Override
++	public int getIconHeight() {
++		return size;
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtBranchIcon.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtBranchIcon.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtBranchIcon.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtBranchIcon.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,67 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Component;
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import javax.swing.Icon;
++
++final class QtBranchIcon implements Icon {
++	private final boolean open;
++	private final int size;
++
++	QtBranchIcon(boolean open) {
++		this.open = open;
++		int metric = QtNative.metric(QtNative.PM_SMALL_ICON);
++		this.size = Math.max(12, metric > 0 ? metric * 2 / 3 : 12);
++	}
++
++	@Override
++	public void paintIcon(Component component, Graphics g, int x, int y) {
++		int state = QtState.of(component);
++		if (open) {
++			state |= QtNative.ON;
++		}
++		Graphics2D g2 = (Graphics2D) g.create();
++		try {
++			g2.translate(x, y);
++			QtImages.paint(g2, size, size, QtNative.BRANCH, state, 0, 0, 0, 0, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	@Override
++	public int getIconWidth() {
++		return size;
++	}
++
++	@Override
++	public int getIconHeight() {
++		return size;
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,69 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
 +import java.awt.Graphics;
 +import java.awt.Rectangle;
 +import javax.swing.AbstractButton;
 +import javax.swing.JComponent;
 +import javax.swing.LookAndFeel;
-+import javax.swing.UIManager;
 +import javax.swing.plaf.ComponentUI;
 +import javax.swing.plaf.basic.BasicButtonUI;
-+import javax.swing.plaf.basic.BasicGraphicsUtils;
-+import javax.swing.plaf.basic.BasicHTML;
-+import javax.swing.text.View;
 +
 +public class QtButtonUI extends BasicButtonUI {
 +	public static ComponentUI createUI(JComponent c) {
@@ -77,36 +209,9 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtBut
 +		QtText.paintButtonText(g, b, textRect, text);
 +	}
 +}
-+
-+final class QtText {
-+	private QtText() {
-+	}
-+
-+	static void paintButtonText(Graphics g, AbstractButton button, Rectangle textRect, String text) {
-+		if (text == null || text.isEmpty()) {
-+			return;
-+		}
-+		View view = (View) button.getClientProperty(BasicHTML.propertyKey);
-+		if (view != null) {
-+			view.paint(g, textRect);
-+			return;
-+		}
-+		FontMetrics metrics = g.getFontMetrics();
-+		Color color = button.getForeground();
-+		if (!button.isEnabled()) {
-+			Color disabled = UIManager.getColor("Button.disabledText");
-+			if (disabled != null) {
-+				color = disabled;
-+			}
-+		}
-+		g.setColor(color);
-+		BasicGraphicsUtils.drawStringUnderlineCharAt(g, text, button.getDisplayedMnemonicIndex(),
-+				textRect.x, textRect.y + metrics.getAscent());
-+	}
-+}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxMenuItemUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxMenuItemUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxMenuItemUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxMenuItemUI.java	2026-12-02 10:31:17.223057848 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxMenuItemUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,44 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -154,7 +259,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtChe
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxUI.java	2026-12-02 10:31:17.223130189 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,52 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -210,7 +315,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtChe
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtComboBoxUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtComboBoxUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtComboBoxUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtComboBoxUI.java	2026-12-02 10:31:17.223197960 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtComboBoxUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,63 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -277,7 +382,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCom
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEditorPaneUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEditorPaneUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEditorPaneUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEditorPaneUI.java	2026-12-02 10:31:17.223266281 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEditorPaneUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,54 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -335,7 +440,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEdi
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFormattedTextFieldUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFormattedTextFieldUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFormattedTextFieldUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFormattedTextFieldUI.java	2026-12-02 10:31:17.223333092 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFormattedTextFieldUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,54 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -391,199 +496,9 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFor
 +		paint(g, c);
 +	}
 +}
-diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIcons.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIcons.java
---- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIcons.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIcons.java	2026-12-02 10:31:17.223415233 +0100
-@@ -0,0 +1,186 @@
-+/*
-+ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
-+ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
-+ *
-+ * This code is free software; you can redistribute it and/or modify it
-+ * under the terms of the GNU General Public License version 2 only, as
-+ * published by the Free Software Foundation.  Oracle designates this
-+ * particular file as subject to the "Classpath" exception as provided
-+ * by Oracle in the LICENSE file that accompanied this code.
-+ *
-+ * This code is distributed in the hope that it will be useful, but WITHOUT
-+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-+ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
-+ * version 2 for more details (a copy is included in the LICENSE file that
-+ * accompanied this code).
-+ *
-+ * You should have received a copy of the GNU General Public License version
-+ * 2 along with this work; if not, write to the Free Software Foundation,
-+ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
-+ *
-+ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
-+ * or visit www.oracle.com if you need additional information or have any
-+ * questions.
-+ */
-+
-+package com.sun.java.swing.plaf.qt;
-+
-+import java.awt.Component;
-+import java.awt.Graphics;
-+import java.awt.Graphics2D;
-+import javax.swing.AbstractButton;
-+import javax.swing.Icon;
-+
-+final class QtIndicatorIcon implements Icon {
-+	private final boolean radio;
-+
-+	QtIndicatorIcon(boolean radio) {
-+		this.radio = radio;
-+	}
-+
-+	@Override
-+	public void paintIcon(Component component, Graphics g, int x, int y) {
-+		int state = component instanceof AbstractButton button ? QtState.of(button) : QtState.of(component);
-+		Graphics2D g2 = (Graphics2D) g.create();
-+		try {
-+			g2.translate(x, y);
-+			QtImages.paint(g2, getIconWidth(), getIconHeight(),
-+					radio ? QtNative.RADIO : QtNative.CHECKBOX, state, 0, 0, 0, 0, null);
-+		} finally {
-+			g2.dispose();
-+		}
-+	}
-+
-+	@Override
-+	public int getIconWidth() {
-+		int metric = QtNative.metric(radio ? QtNative.PM_EXCLUSIVE_WIDTH : QtNative.PM_INDICATOR_WIDTH);
-+		return Math.max(14, metric);
-+	}
-+
-+	@Override
-+	public int getIconHeight() {
-+		int metric = QtNative.metric(radio ? QtNative.PM_EXCLUSIVE_HEIGHT : QtNative.PM_INDICATOR_HEIGHT);
-+		return Math.max(14, metric);
-+	}
-+}
-+
-+final class QtArrowIcon implements Icon {
-+	private final int control;
-+	private final int size;
-+
-+	QtArrowIcon(int control) {
-+		this.control = control;
-+		int metric = QtNative.metric(QtNative.PM_ARROW_SIZE);
-+		this.size = Math.max(10, metric);
-+	}
-+
-+	@Override
-+	public void paintIcon(Component component, Graphics g, int x, int y) {
-+		Graphics2D g2 = (Graphics2D) g.create();
-+		try {
-+			g2.translate(x, y);
-+			QtImages.paint(g2, size, size, control, QtState.of(component), 0, 0, 0, 0, null);
-+		} finally {
-+			g2.dispose();
-+		}
-+	}
-+
-+	@Override
-+	public int getIconWidth() {
-+		return size;
-+	}
-+
-+	@Override
-+	public int getIconHeight() {
-+		return size;
-+	}
-+}
-+
-+final class QtBranchIcon implements Icon {
-+	private final boolean open;
-+	private final int size;
-+
-+	QtBranchIcon(boolean open) {
-+		this.open = open;
-+		int metric = QtNative.metric(QtNative.PM_SMALL_ICON);
-+		this.size = Math.max(12, metric > 0 ? metric * 2 / 3 : 12);
-+	}
-+
-+	@Override
-+	public void paintIcon(Component component, Graphics g, int x, int y) {
-+		int state = QtState.of(component);
-+		if (open) {
-+			state |= QtNative.ON;
-+		}
-+		Graphics2D g2 = (Graphics2D) g.create();
-+		try {
-+			g2.translate(x, y);
-+			QtImages.paint(g2, size, size, QtNative.BRANCH, state, 0, 0, 0, 0, null);
-+		} finally {
-+			g2.dispose();
-+		}
-+	}
-+
-+	@Override
-+	public int getIconWidth() {
-+		return size;
-+	}
-+
-+	@Override
-+	public int getIconHeight() {
-+		return size;
-+	}
-+}
-+
-+final class QtThemeIcon implements Icon {
-+	private final String[] names;
-+	private final int size;
-+	private int[] pixels;
-+	private boolean resolved;
-+
-+	QtThemeIcon(String name, int size) {
-+		this.names = new String[] {name};
-+		this.size = size;
-+	}
-+
-+	@Override
-+	public void paintIcon(Component component, Graphics g, int x, int y) {
-+		int[] argb = pixels();
-+		if (argb == null) {
-+			return;
-+		}
-+		Graphics2D g2 = (Graphics2D) g.create();
-+		try {
-+			g2.translate(x, y);
-+			var image = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB);
-+			image.setRGB(0, 0, size, size, argb, 0, size);
-+			g2.drawImage(image, 0, 0, null);
-+		} finally {
-+			g2.dispose();
-+		}
-+	}
-+
-+	private int[] pixels() {
-+		if (!resolved) {
-+			resolved = true;
-+			for (String name : names) {
-+				int[] found = QtNative.themeIcon(name, size);
-+				if (found != null && found.length >= size * size) {
-+					pixels = found;
-+					break;
-+				}
-+			}
-+		}
-+		return pixels;
-+	}
-+
-+	@Override
-+	public int getIconWidth() {
-+		return size;
-+	}
-+
-+	@Override
-+	public int getIconHeight() {
-+		return size;
-+	}
-+}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtImages.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtImages.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtImages.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtImages.java	2026-12-02 10:31:17.223488514 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtImages.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,149 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -734,10 +649,79 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIma
 +		}
 +	}
 +}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIndicatorIcon.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIndicatorIcon.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIndicatorIcon.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIndicatorIcon.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,65 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Component;
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import javax.swing.AbstractButton;
++import javax.swing.Icon;
++
++final class QtIndicatorIcon implements Icon {
++	private final boolean radio;
++
++	QtIndicatorIcon(boolean radio) {
++		this.radio = radio;
++	}
++
++	@Override
++	public void paintIcon(Component component, Graphics g, int x, int y) {
++		int state = component instanceof AbstractButton button ? QtState.of(button) : QtState.of(component);
++		Graphics2D g2 = (Graphics2D) g.create();
++		try {
++			g2.translate(x, y);
++			QtImages.paint(g2, getIconWidth(), getIconHeight(),
++					radio ? QtNative.RADIO : QtNative.CHECKBOX, state, 0, 0, 0, 0, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	@Override
++	public int getIconWidth() {
++		int metric = QtNative.metric(radio ? QtNative.PM_EXCLUSIVE_WIDTH : QtNative.PM_INDICATOR_WIDTH);
++		return Math.max(14, metric);
++	}
++
++	@Override
++	public int getIconHeight() {
++		int metric = QtNative.metric(radio ? QtNative.PM_EXCLUSIVE_HEIGHT : QtNative.PM_INDICATOR_HEIGHT);
++		return Math.max(14, metric);
++	}
++}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLookAndFeel.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLookAndFeel.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLookAndFeel.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLookAndFeel.java	2026-12-02 10:31:17.223557064 +0100
-@@ -0,0 +1,410 @@
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLookAndFeel.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,412 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
 + * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
@@ -788,6 +772,8 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLoo
 + * can start a {@code QApplication}.
 + */
 +public class QtLookAndFeel extends BasicLookAndFeel {
++	private static final long serialVersionUID = 1L;
++
 +	@Override
 +	public String getName() {
 +		return "Qt";
@@ -1150,8 +1136,8 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLoo
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuItemUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuItemUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuItemUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuItemUI.java	2026-12-02 10:31:17.223632575 +0100
-@@ -0,0 +1,55 @@
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuItemUI.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,44 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
 + * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
@@ -1182,7 +1168,6 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMen
 +import java.awt.Color;
 +import java.awt.Graphics;
 +import javax.swing.JComponent;
-+import javax.swing.JMenuBar;
 +import javax.swing.JMenuItem;
 +import javax.swing.plaf.ComponentUI;
 +import javax.swing.plaf.basic.BasicMenuItemUI;
@@ -1197,19 +1182,9 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMen
 +		QtMenus.paintItem(g, menuItem);
 +	}
 +}
-+
-+final class QtMenus {
-+	private QtMenus() {
-+	}
-+
-+	static void paintItem(Graphics g, JMenuItem item) {
-+		int control = item.getParent() instanceof JMenuBar ? QtNative.MENU_BAR_ITEM : QtNative.MENU_ITEM;
-+		QtImages.paintComponent(g, item, control, QtState.ofMenu(item));
-+	}
-+}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuUI.java	2026-12-02 10:31:17.223699366 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,44 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -1255,9 +1230,53 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMen
 +		QtMenus.paintItem(g, menuItem);
 +	}
 +}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenus.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenus.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenus.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenus.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,40 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JMenuBar;
++import javax.swing.JMenuItem;
++
++final class QtMenus {
++	private QtMenus() {
++	}
++
++	static void paintItem(Graphics g, JMenuItem item) {
++		int control = item.getParent() instanceof JMenuBar ? QtNative.MENU_BAR_ITEM : QtNative.MENU_ITEM;
++		QtImages.paintComponent(g, item, control, QtState.ofMenu(item));
++	}
++}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNative.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNative.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNative.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNative.java	2026-12-02 10:31:17.223766027 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNative.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,230 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -1400,19 +1419,19 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNat
 +	public static final int MSG_ERROR = 2;
 +	public static final int MSG_QUESTION = 3;
 +
-+	private static final boolean LOADED;
++	private static final boolean LOADED = loadNative();
 +
-+	static {
-+		boolean ok = false;
++	@SuppressWarnings("restricted")
++	private static boolean loadNative() {
 +		try {
 +			if (platformPresent()) {
 +				System.loadLibrary("awt_qt");
-+				ok = available0();
++				return available0();
 +			}
 +		} catch (Throwable ignored) {
-+			ok = false;
++			return false;
 +		}
-+		LOADED = ok;
++		return false;
 +	}
 +
 +	/**
@@ -1491,7 +1510,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNat
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPasswordFieldUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPasswordFieldUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPasswordFieldUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPasswordFieldUI.java	2026-12-02 10:31:17.223846058 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPasswordFieldUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,54 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -1549,7 +1568,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPas
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtProgressBarUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtProgressBarUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtProgressBarUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtProgressBarUI.java	2026-12-02 10:31:17.223915279 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtProgressBarUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,83 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -1634,10 +1653,10 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPro
 +		QtImages.paintComponent(g, c, control, QtState.of(bar), value, min, max, 0, text);
 +	}
 +}
-diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuiet.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuiet.java
---- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuiet.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuiet.java	2026-12-02 10:31:17.223983320 +0100
-@@ -0,0 +1,71 @@
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuietButton.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuietButton.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuietButton.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuietButton.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,73 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
 + * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
@@ -1677,6 +1696,8 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQui
 + * needs a real button for the mouse handling.
 + */
 +final class QtQuietButton extends JButton {
++	private static final long serialVersionUID = 1L;
++
 +	private static final ComponentUI QUIET = new ComponentUI() {
 +		@Override
 +		public void update(Graphics g, JComponent c) {
@@ -1711,7 +1732,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQui
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonMenuItemUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonMenuItemUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonMenuItemUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonMenuItemUI.java	2026-12-02 10:31:17.224049071 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonMenuItemUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,44 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -1759,7 +1780,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRad
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonUI.java	2026-12-02 10:31:17.224115711 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,52 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -1815,7 +1836,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRad
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScrollBarUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScrollBarUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScrollBarUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScrollBarUI.java	2026-12-02 10:31:17.224181802 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScrollBarUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,150 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -1969,7 +1990,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScr
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSeparatorUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSeparatorUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSeparatorUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSeparatorUI.java	2026-12-02 10:31:17.224253413 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSeparatorUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,57 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -2030,7 +2051,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSep
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSliderUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSliderUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSliderUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSliderUI.java	2026-12-02 10:31:17.224318804 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSliderUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,124 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -2158,7 +2179,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSli
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpinnerUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpinnerUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpinnerUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpinnerUI.java	2026-12-02 10:31:17.224383745 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpinnerUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,75 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -2237,7 +2258,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpi
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSplitPaneUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSplitPaneUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSplitPaneUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSplitPaneUI.java	2026-12-02 10:31:17.224447986 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSplitPaneUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,55 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -2296,7 +2317,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpl
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtState.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtState.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtState.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtState.java	2026-12-02 10:31:17.224512526 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtState.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,95 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -2395,7 +2416,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSta
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTabbedPaneUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTabbedPaneUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTabbedPaneUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTabbedPaneUI.java	2026-12-02 10:31:17.224580587 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTabbedPaneUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,128 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -2525,9 +2546,76 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTab
 +		}
 +	}
 +}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtText.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtText.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtText.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtText.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,63 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Color;
++import java.awt.FontMetrics;
++import java.awt.Graphics;
++import java.awt.Rectangle;
++import javax.swing.AbstractButton;
++import javax.swing.UIManager;
++import javax.swing.plaf.basic.BasicGraphicsUtils;
++import javax.swing.plaf.basic.BasicHTML;
++import javax.swing.text.View;
++
++final class QtText {
++	private QtText() {
++	}
++
++	static void paintButtonText(Graphics g, AbstractButton button, Rectangle textRect, String text) {
++		if (text == null || text.isEmpty()) {
++			return;
++		}
++		View view = (View) button.getClientProperty(BasicHTML.propertyKey);
++		if (view != null) {
++			view.paint(g, textRect);
++			return;
++		}
++		FontMetrics metrics = g.getFontMetrics();
++		Color color = button.getForeground();
++		if (!button.isEnabled()) {
++			Color disabled = UIManager.getColor("Button.disabledText");
++			if (disabled != null) {
++				color = disabled;
++			}
++		}
++		g.setColor(color);
++		BasicGraphicsUtils.drawStringUnderlineCharAt(g, text, button.getDisplayedMnemonicIndex(),
++				textRect.x, textRect.y + metrics.getAscent());
++	}
++}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextAreaUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextAreaUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextAreaUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextAreaUI.java	2026-12-02 10:31:17.224646118 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextAreaUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,54 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -2585,8 +2673,66 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTex
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFieldUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFieldUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFieldUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFieldUI.java	2026-12-02 10:31:17.224709999 +0100
-@@ -0,0 +1,69 @@
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFieldUI.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,54 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicTextFieldUI;
++
++public class QtTextFieldUI extends BasicTextFieldUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtTextFieldUI();
++	}
++
++	@Override
++	protected void installDefaults() {
++		super.installDefaults();
++		QtTextFields.install(getComponent());
++	}
++
++	@Override
++	protected void paintBackground(Graphics g) {
++		QtTextFields.background(g, getComponent(), QtNative.LINE_EDIT);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		QtTextFields.background(g, c, QtNative.LINE_EDIT);
++		paint(g, c);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFields.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFields.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFields.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFields.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,44 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
 + * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
@@ -2617,32 +2763,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTex
 +import java.awt.Graphics;
 +import javax.swing.JComponent;
 +import javax.swing.LookAndFeel;
-+import javax.swing.plaf.ComponentUI;
-+import javax.swing.plaf.basic.BasicTextFieldUI;
 +import javax.swing.text.JTextComponent;
-+
-+public class QtTextFieldUI extends BasicTextFieldUI {
-+	public static ComponentUI createUI(JComponent c) {
-+		return new QtTextFieldUI();
-+	}
-+
-+	@Override
-+	protected void installDefaults() {
-+		super.installDefaults();
-+		QtTextFields.install(getComponent());
-+	}
-+
-+	@Override
-+	protected void paintBackground(Graphics g) {
-+		QtTextFields.background(g, getComponent(), QtNative.LINE_EDIT);
-+	}
-+
-+	@Override
-+	public void update(Graphics g, JComponent c) {
-+		QtTextFields.background(g, c, QtNative.LINE_EDIT);
-+		paint(g, c);
-+	}
-+}
 +
 +final class QtTextFields {
 +	private QtTextFields() {
@@ -2658,7 +2779,7 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTex
 +}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextPaneUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextPaneUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextPaneUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextPaneUI.java	2026-12-02 10:31:17.224777710 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextPaneUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,54 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
@@ -2714,9 +2835,98 @@ diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTex
 +		paint(g, c);
 +	}
 +}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtThemeIcon.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtThemeIcon.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtThemeIcon.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtThemeIcon.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,85 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Component;
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import java.awt.image.BufferedImage;
++import javax.swing.Icon;
++
++final class QtThemeIcon implements Icon {
++	private final String[] names;
++	private final int size;
++	private int[] pixels;
++	private boolean resolved;
++
++	QtThemeIcon(String name, int size) {
++		this.names = new String[] {name};
++		this.size = size;
++	}
++
++	@Override
++	public void paintIcon(Component component, Graphics g, int x, int y) {
++		int[] argb = pixels();
++		if (argb == null) {
++			return;
++		}
++		Graphics2D g2 = (Graphics2D) g.create();
++		try {
++			g2.translate(x, y);
++			BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
++			image.setRGB(0, 0, size, size, argb, 0, size);
++			g2.drawImage(image, 0, 0, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	private int[] pixels() {
++		if (!resolved) {
++			resolved = true;
++			for (String name : names) {
++				int[] found = QtNative.themeIcon(name, size);
++				if (found != null && found.length >= size * size) {
++					pixels = found;
++					break;
++				}
++			}
++		}
++		return pixels;
++	}
++
++	@Override
++	public int getIconWidth() {
++		return size;
++	}
++
++	@Override
++	public int getIconHeight() {
++		return size;
++	}
++}
 diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtToolTipUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtToolTipUI.java
 --- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtToolTipUI.java	1970-01-01 01:00:00.000000000 +0100
-+++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtToolTipUI.java	2026-12-02 10:31:17.224845870 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtToolTipUI.java	2026-12-02 10:31:17.222972237 +0100
 @@ -0,0 +1,43 @@
 +/*
 + * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
