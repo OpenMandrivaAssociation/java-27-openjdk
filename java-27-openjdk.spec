@@ -37,7 +37,7 @@
 
 Name:		java-27-openjdk
 Version:	27.0.1.0.3.%{subminor}
-Release:	1
+Release:	2
 Summary:	Java Runtime Environment (JRE) %{major}
 Group:		Development/Languages
 License:	GPLv2, ASL 1.1, ASL 2.0, LGPLv2.1
@@ -53,6 +53,8 @@ Patch3:		https://src.fedoraproject.org/rpms/java-openjdk/raw/master/f/rh649512-r
 # Patches from OpenMandriva
 Patch1002:	java-12-compile.patch
 Patch1003:	openjdk-15-nss-3.57.patch
+Patch1004:	java-qt-laf.patch
+Patch1005:	java-awt-gtk-split.patch
 BuildRequires:	autoconf
 BuildRequires:	automake
 BuildRequires:	binutils
@@ -65,7 +67,7 @@ BuildRequires:	zip
 BuildRequires:	pkgconfig(freetype2)
 BuildRequires:	giflib-devel
 BuildRequires:	pkgconfig(alsa)
-BuildRequires:	pkgconfig(gtk+-2.0)
+BuildRequires:	pkgconfig(Qt6Widgets)
 BuildRequires:	pkgconfig(nss)
 BuildRequires:	pkgconfig(lcms2)
 BuildRequires:	pkgconfig(libjpeg)
@@ -145,13 +147,25 @@ Requires:	java-%{major}-openjdk-headless = 1:%{version}-%{release}
 Requires:	%{name}-module-java.datatransfer = %{EVRD}
 Requires:	%{name}-module-java.prefs = %{EVRD}
 Requires:	%{name}-module-java.xml = %{EVRD}
+Suggests:	%{name}-gtk = %{EVRD}
 # For compatibility with JPackage/Fedora/Mageia packaging
 Provides:	java-%{major}-openjdk = %{EVRD}
 Provides:	java-openjdk = %{EVRD}
 Provides:	java = %{EVRD}
 
 %description gui
-Graphical user interface libraries for OpenJDK %{major}
+Graphical user interface libraries for OpenJDK %{major}.
+AWT and Swing use Qt. GTK peers are packaged separately.
+
+%package gtk
+Summary:	GTK peers for OpenJDK %{major}
+Group:		Development/Languages
+Requires:	%{name}-gui = %{EVRD}
+Requires:	libgtk-3.so.0()(64bit)
+
+%description gtk
+GTK file dialog, GTK Swing look and feel, and the other AWT entry
+points that load libgtk. The Qt look and feel does not need this package.
 
 %package devel
 Summary:	Java Development Kit (JDK) %{major}
@@ -283,6 +297,15 @@ export TMPDIR="$(pwd)/compilertemp"
 cd build
 # We intentionally don't use %%make_build - OpenJDK doesn't like -j at all
 make -j1 bootcycle-images all docs
+
+# Qt look and feel. The image build compiles the Java classes into
+# java.desktop. This library is what they load from the JVM lib directory.
+c++ %{build_cxxflags} -fPIC -std=c++17 -Wall -Wextra -Wno-unused-parameter -pthread -shared \
+	-o images/jdk/lib/libawt_qt.so \
+	../src/java.desktop/unix/native/libawt_qt/qt_awt.cpp \
+	-Iimages/jdk/include -Iimages/jdk/include/linux \
+	$(pkg-config --cflags --libs Qt6Widgets)
+
 
 %install
 mkdir -p %{buildroot}%{_jvmdir}
@@ -437,11 +460,15 @@ chmod +x %{buildroot}%{_sysconfdir}/profile.d/*.*sh
 
 %files gui
 %{_jvmdir}/java-%{major}-openjdk/lib/libawt_xawt.so
+%{_jvmdir}/java-%{major}-openjdk/lib/libawt_qt.so
 %{_jvmdir}/java-%{major}-openjdk/lib/libjawt.so
 %{_jvmdir}/java-%{major}-openjdk/lib/libsplashscreen.so
 %{_jvmdir}/java-%{major}-openjdk/jmods/java.desktop.jmod
 %doc %{_jvmdir}/java-%{major}-openjdk/legal/java.desktop
 %doc %{_jvmdir}/java-%{major}-openjdk/legal/jdk.unsupported.desktop
+
+%files gtk
+%{_jvmdir}/java-%{major}-openjdk/lib/libawt_gtk.so
 
 %files devel
 %{_jvmdir}/java-%{major}-openjdk/include

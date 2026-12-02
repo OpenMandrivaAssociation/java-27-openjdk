@@ -1,0 +1,4850 @@
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtButtonUI.java	2026-12-02 10:31:17.222972237 +0100
+@@ -0,0 +1,102 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Color;
++import java.awt.FontMetrics;
++import java.awt.Graphics;
++import java.awt.Rectangle;
++import javax.swing.AbstractButton;
++import javax.swing.JComponent;
++import javax.swing.LookAndFeel;
++import javax.swing.UIManager;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicButtonUI;
++import javax.swing.plaf.basic.BasicGraphicsUtils;
++import javax.swing.plaf.basic.BasicHTML;
++import javax.swing.text.View;
++
++public class QtButtonUI extends BasicButtonUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtButtonUI();
++	}
++
++	@Override
++	protected void installDefaults(AbstractButton b) {
++		super.installDefaults(b);
++		LookAndFeel.installProperty(b, "opaque", Boolean.FALSE);
++		b.setRolloverEnabled(true);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		AbstractButton button = (AbstractButton) c;
++		int control = QtState.inToolBar(button) ? QtNative.TOOL_BUTTON : QtNative.BUTTON_BEVEL;
++		QtImages.paintComponent(g, button, control, QtState.of(button));
++		paint(g, c);
++	}
++
++	@Override
++	protected void paintButtonPressed(Graphics g, AbstractButton b) {
++	}
++
++	@Override
++	protected void paintFocus(Graphics g, AbstractButton b, Rectangle viewRect, Rectangle textRect,
++			Rectangle iconRect) {
++	}
++
++	@Override
++	protected void paintText(Graphics g, AbstractButton b, Rectangle textRect, String text) {
++		QtText.paintButtonText(g, b, textRect, text);
++	}
++}
++
++final class QtText {
++	private QtText() {
++	}
++
++	static void paintButtonText(Graphics g, AbstractButton button, Rectangle textRect, String text) {
++		if (text == null || text.isEmpty()) {
++			return;
++		}
++		View view = (View) button.getClientProperty(BasicHTML.propertyKey);
++		if (view != null) {
++			view.paint(g, textRect);
++			return;
++		}
++		FontMetrics metrics = g.getFontMetrics();
++		Color color = button.getForeground();
++		if (!button.isEnabled()) {
++			Color disabled = UIManager.getColor("Button.disabledText");
++			if (disabled != null) {
++				color = disabled;
++			}
++		}
++		g.setColor(color);
++		BasicGraphicsUtils.drawStringUnderlineCharAt(g, text, button.getDisplayedMnemonicIndex(),
++				textRect.x, textRect.y + metrics.getAscent());
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxMenuItemUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxMenuItemUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxMenuItemUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxMenuItemUI.java	2026-12-02 10:31:17.223057848 +0100
+@@ -0,0 +1,44 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Color;
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.JMenuItem;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicCheckBoxMenuItemUI;
++
++public class QtCheckBoxMenuItemUI extends BasicCheckBoxMenuItemUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtCheckBoxMenuItemUI();
++	}
++
++	@Override
++	protected void paintBackground(Graphics g, JMenuItem menuItem, Color bgColor) {
++		QtMenus.paintItem(g, menuItem);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtCheckBoxUI.java	2026-12-02 10:31:17.223130189 +0100
+@@ -0,0 +1,52 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import java.awt.Rectangle;
++import javax.swing.AbstractButton;
++import javax.swing.JComponent;
++import javax.swing.LookAndFeel;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicCheckBoxUI;
++
++public class QtCheckBoxUI extends BasicCheckBoxUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtCheckBoxUI();
++	}
++
++	@Override
++	protected void installDefaults(AbstractButton b) {
++		super.installDefaults(b);
++		LookAndFeel.installProperty(b, "opaque", Boolean.FALSE);
++		b.setRolloverEnabled(true);
++	}
++
++	@Override
++	protected void paintText(Graphics g, AbstractButton b, Rectangle textRect, String text) {
++		QtText.paintButtonText(g, b, textRect, text);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtComboBoxUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtComboBoxUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtComboBoxUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtComboBoxUI.java	2026-12-02 10:31:17.223197960 +0100
+@@ -0,0 +1,63 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JButton;
++import javax.swing.JComponent;
++import javax.swing.LookAndFeel;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicComboBoxUI;
++
++public class QtComboBoxUI extends BasicComboBoxUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtComboBoxUI();
++	}
++
++	@Override
++	protected void installDefaults() {
++		super.installDefaults();
++		LookAndFeel.installProperty(comboBox, "opaque", Boolean.FALSE);
++	}
++
++	@Override
++	protected JButton createArrowButton() {
++		int size = Math.max(16, QtNative.metric(QtNative.PM_ARROW_SIZE) + 6);
++		QtQuietButton button = new QtQuietButton(size, size);
++		button.setName("ComboBox.arrowButton");
++		return button;
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		int state = QtState.of(comboBox);
++		if (comboBox.isPopupVisible() || isPopupVisible(comboBox)) {
++			state |= QtNative.PRESSED;
++		}
++		QtImages.paintComponent(g, c, QtNative.COMBO_BOX, state);
++		paint(g, c);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEditorPaneUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEditorPaneUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEditorPaneUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtEditorPaneUI.java	2026-12-02 10:31:17.223266281 +0100
+@@ -0,0 +1,54 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicEditorPaneUI;
++
++public class QtEditorPaneUI extends BasicEditorPaneUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtEditorPaneUI();
++	}
++
++	@Override
++	protected void installDefaults() {
++		super.installDefaults();
++		QtTextFields.install(getComponent());
++	}
++
++	@Override
++	protected void paintBackground(Graphics g) {
++		QtTextFields.background(g, getComponent(), QtNative.TEXT_AREA);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		QtTextFields.background(g, c, QtNative.TEXT_AREA);
++		paint(g, c);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFormattedTextFieldUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFormattedTextFieldUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFormattedTextFieldUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtFormattedTextFieldUI.java	2026-12-02 10:31:17.223333092 +0100
+@@ -0,0 +1,54 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicFormattedTextFieldUI;
++
++public class QtFormattedTextFieldUI extends BasicFormattedTextFieldUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtFormattedTextFieldUI();
++	}
++
++	@Override
++	protected void installDefaults() {
++		super.installDefaults();
++		QtTextFields.install(getComponent());
++	}
++
++	@Override
++	protected void paintBackground(Graphics g) {
++		QtTextFields.background(g, getComponent(), QtNative.LINE_EDIT);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		QtTextFields.background(g, c, QtNative.LINE_EDIT);
++		paint(g, c);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIcons.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIcons.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIcons.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtIcons.java	2026-12-02 10:31:17.223415233 +0100
+@@ -0,0 +1,186 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Component;
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import javax.swing.AbstractButton;
++import javax.swing.Icon;
++
++final class QtIndicatorIcon implements Icon {
++	private final boolean radio;
++
++	QtIndicatorIcon(boolean radio) {
++		this.radio = radio;
++	}
++
++	@Override
++	public void paintIcon(Component component, Graphics g, int x, int y) {
++		int state = component instanceof AbstractButton button ? QtState.of(button) : QtState.of(component);
++		Graphics2D g2 = (Graphics2D) g.create();
++		try {
++			g2.translate(x, y);
++			QtImages.paint(g2, getIconWidth(), getIconHeight(),
++					radio ? QtNative.RADIO : QtNative.CHECKBOX, state, 0, 0, 0, 0, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	@Override
++	public int getIconWidth() {
++		int metric = QtNative.metric(radio ? QtNative.PM_EXCLUSIVE_WIDTH : QtNative.PM_INDICATOR_WIDTH);
++		return Math.max(14, metric);
++	}
++
++	@Override
++	public int getIconHeight() {
++		int metric = QtNative.metric(radio ? QtNative.PM_EXCLUSIVE_HEIGHT : QtNative.PM_INDICATOR_HEIGHT);
++		return Math.max(14, metric);
++	}
++}
++
++final class QtArrowIcon implements Icon {
++	private final int control;
++	private final int size;
++
++	QtArrowIcon(int control) {
++		this.control = control;
++		int metric = QtNative.metric(QtNative.PM_ARROW_SIZE);
++		this.size = Math.max(10, metric);
++	}
++
++	@Override
++	public void paintIcon(Component component, Graphics g, int x, int y) {
++		Graphics2D g2 = (Graphics2D) g.create();
++		try {
++			g2.translate(x, y);
++			QtImages.paint(g2, size, size, control, QtState.of(component), 0, 0, 0, 0, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	@Override
++	public int getIconWidth() {
++		return size;
++	}
++
++	@Override
++	public int getIconHeight() {
++		return size;
++	}
++}
++
++final class QtBranchIcon implements Icon {
++	private final boolean open;
++	private final int size;
++
++	QtBranchIcon(boolean open) {
++		this.open = open;
++		int metric = QtNative.metric(QtNative.PM_SMALL_ICON);
++		this.size = Math.max(12, metric > 0 ? metric * 2 / 3 : 12);
++	}
++
++	@Override
++	public void paintIcon(Component component, Graphics g, int x, int y) {
++		int state = QtState.of(component);
++		if (open) {
++			state |= QtNative.ON;
++		}
++		Graphics2D g2 = (Graphics2D) g.create();
++		try {
++			g2.translate(x, y);
++			QtImages.paint(g2, size, size, QtNative.BRANCH, state, 0, 0, 0, 0, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	@Override
++	public int getIconWidth() {
++		return size;
++	}
++
++	@Override
++	public int getIconHeight() {
++		return size;
++	}
++}
++
++final class QtThemeIcon implements Icon {
++	private final String[] names;
++	private final int size;
++	private int[] pixels;
++	private boolean resolved;
++
++	QtThemeIcon(String name, int size) {
++		this.names = new String[] {name};
++		this.size = size;
++	}
++
++	@Override
++	public void paintIcon(Component component, Graphics g, int x, int y) {
++		int[] argb = pixels();
++		if (argb == null) {
++			return;
++		}
++		Graphics2D g2 = (Graphics2D) g.create();
++		try {
++			g2.translate(x, y);
++			var image = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB);
++			image.setRGB(0, 0, size, size, argb, 0, size);
++			g2.drawImage(image, 0, 0, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	private int[] pixels() {
++		if (!resolved) {
++			resolved = true;
++			for (String name : names) {
++				int[] found = QtNative.themeIcon(name, size);
++				if (found != null && found.length >= size * size) {
++					pixels = found;
++					break;
++				}
++			}
++		}
++		return pixels;
++	}
++
++	@Override
++	public int getIconWidth() {
++		return size;
++	}
++
++	@Override
++	public int getIconHeight() {
++		return size;
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtImages.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtImages.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtImages.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtImages.java	2026-12-02 10:31:17.223488514 +0100
+@@ -0,0 +1,149 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Component;
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import java.awt.RenderingHints;
++import java.awt.geom.AffineTransform;
++import java.awt.image.BufferedImage;
++import java.awt.image.DataBufferInt;
++import java.util.LinkedHashMap;
++import java.util.Map;
++import java.util.Objects;
++
++/**
++ * Turns {@link QtNative#paint} results into images and draws them in user space.
++ * The native image is requested at device pixels when the graphics transform is scaled.
++ */
++public final class QtImages {
++	private static final int CACHE_LIMIT = 64;
++	private static final int CACHE_PIXELS = 512 * 256;
++	private static final Map<Key, BufferedImage> CACHE =
++			new LinkedHashMap<>(64, 0.75f, true) {
++				@Override
++				protected boolean removeEldestEntry(Map.Entry<Key, BufferedImage> eldest) {
++					return size() > CACHE_LIMIT;
++				}
++			};
++
++	private QtImages() {
++	}
++
++	public static void paintComponent(Graphics g, Component component, int control, int state) {
++		paintComponent(g, component, control, state, 0, 0, 0, 0, null);
++	}
++
++	public static void paintComponent(Graphics g, Component component, int control, int state,
++			int value, int min, int max, int page, String text) {
++		paint(g, component.getWidth(), component.getHeight(), control, state, value, min, max, page, text);
++	}
++
++	public static void paint(Graphics g, int width, int height, int control, int state,
++			int value, int min, int max, int page, String text) {
++		if (width <= 0 || height <= 0 || !(g instanceof Graphics2D g2)) {
++			return;
++		}
++		AffineTransform transform = g2.getTransform();
++		double scaleX = Math.hypot(transform.getScaleX(), transform.getShearY());
++		double scaleY = Math.hypot(transform.getShearX(), transform.getScaleY());
++		int pixelWidth = device(scaleX, width);
++		int pixelHeight = device(scaleY, height);
++		BufferedImage image = image(control, state, pixelWidth, pixelHeight, value, min, max, page, text);
++		if (image == null) {
++			return;
++		}
++		Graphics2D copy = (Graphics2D) g2.create();
++		try {
++			Object previous = copy.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
++			copy.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
++					RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
++			copy.drawImage(image, 0, 0, width, height, null);
++			if (previous != null) {
++				copy.setRenderingHint(RenderingHints.KEY_INTERPOLATION, previous);
++			}
++		} finally {
++			copy.dispose();
++		}
++	}
++
++	public static BufferedImage image(int control, int state, int width, int height,
++			int value, int min, int max, int page, String text) {
++		if (width <= 0 || height <= 0 || !QtNative.available()) {
++			return null;
++		}
++		Key key = new Key(control, state, width, height, value, min, max, page, text == null ? "" : text);
++		synchronized (CACHE) {
++			BufferedImage cached = CACHE.get(key);
++			if (cached != null) {
++				return cached;
++			}
++		}
++		int[] pixels = QtNative.paint(control, state, width, height, value, min, max, page, text);
++		if (pixels == null || pixels.length < width * height) {
++			return null;
++		}
++		BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
++		int[] data = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
++		System.arraycopy(pixels, 0, data, 0, width * height);
++		if (width * height <= CACHE_PIXELS) {
++			synchronized (CACHE) {
++				CACHE.put(key, image);
++			}
++		}
++		return image;
++	}
++
++	private static int device(double scale, int logical) {
++		if (scale < 1.01) {
++			return logical;
++		}
++		int pixels = (int) Math.round(logical * scale);
++		if (pixels < 1) {
++			return 1;
++		}
++		return Math.min(pixels, 4096);
++	}
++
++	private record Key(int control, int state, int width, int height, int value, int min, int max,
++			int page, String text) {
++		@Override
++		public boolean equals(Object other) {
++			if (!(other instanceof Key key)) {
++				return false;
++			}
++			return control == key.control && state == key.state && width == key.width && height == key.height
++					&& value == key.value && min == key.min && max == key.max && page == key.page
++					&& Objects.equals(text, key.text);
++		}
++
++		@Override
++		public int hashCode() {
++			return Objects.hash(control, state, width, height, value, min, max, page, text);
++		}
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLookAndFeel.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLookAndFeel.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLookAndFeel.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtLookAndFeel.java	2026-12-02 10:31:17.223557064 +0100
+@@ -0,0 +1,410 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Color;
++import java.awt.Component;
++import java.awt.Font;
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import java.awt.GraphicsEnvironment;
++import java.awt.Insets;
++import javax.swing.border.Border;
++import javax.swing.plaf.BorderUIResource;
++import javax.swing.plaf.ColorUIResource;
++import javax.swing.plaf.DimensionUIResource;
++import javax.swing.plaf.FontUIResource;
++import javax.swing.plaf.InsetsUIResource;
++import javax.swing.plaf.UIResource;
++import javax.swing.plaf.basic.BasicLookAndFeel;
++import javax.swing.UIDefaults;
++
++/**
++ * Swing look and feel that paints controls with the running Qt 6 style.
++ * GTK stays available; this look and feel is selected only when {@code libawt_qt}
++ * can start a {@code QApplication}.
++ */
++public class QtLookAndFeel extends BasicLookAndFeel {
++	@Override
++	public String getName() {
++		return "Qt";
++	}
++
++	@Override
++	public String getID() {
++		return "Qt";
++	}
++
++	@Override
++	public String getDescription() {
++		return "Qt look and feel";
++	}
++
++	@Override
++	public boolean isNativeLookAndFeel() {
++		return true;
++	}
++
++	@Override
++	public boolean isSupportedLookAndFeel() {
++		return !GraphicsEnvironment.isHeadless() && QtNative.available();
++	}
++
++	@Override
++	public boolean getSupportsWindowDecorations() {
++		return false;
++	}
++
++	@Override
++	protected void initClassDefaults(UIDefaults table) {
++		super.initClassDefaults(table);
++		String pkg = "com.sun.java.swing.plaf.qt.";
++		Object[] ui = {
++			"ButtonUI", pkg + "QtButtonUI",
++			"ToggleButtonUI", pkg + "QtButtonUI",
++			"CheckBoxUI", pkg + "QtCheckBoxUI",
++			"RadioButtonUI", pkg + "QtRadioButtonUI",
++			"ComboBoxUI", pkg + "QtComboBoxUI",
++			"ScrollBarUI", pkg + "QtScrollBarUI",
++			"SliderUI", pkg + "QtSliderUI",
++			"ProgressBarUI", pkg + "QtProgressBarUI",
++			"TabbedPaneUI", pkg + "QtTabbedPaneUI",
++			"MenuUI", pkg + "QtMenuUI",
++			"MenuItemUI", pkg + "QtMenuItemUI",
++			"CheckBoxMenuItemUI", pkg + "QtCheckBoxMenuItemUI",
++			"RadioButtonMenuItemUI", pkg + "QtRadioButtonMenuItemUI",
++			"SeparatorUI", pkg + "QtSeparatorUI",
++			"PopupMenuSeparatorUI", pkg + "QtSeparatorUI",
++			"ToolBarSeparatorUI", pkg + "QtSeparatorUI",
++			"SplitPaneUI", pkg + "QtSplitPaneUI",
++			"TextFieldUI", pkg + "QtTextFieldUI",
++			"PasswordFieldUI", pkg + "QtPasswordFieldUI",
++			"FormattedTextFieldUI", pkg + "QtFormattedTextFieldUI",
++			"TextAreaUI", pkg + "QtTextAreaUI",
++			"EditorPaneUI", pkg + "QtEditorPaneUI",
++			"TextPaneUI", pkg + "QtTextPaneUI",
++			"SpinnerUI", pkg + "QtSpinnerUI",
++			"ToolTipUI", pkg + "QtToolTipUI"
++		};
++		table.putDefaults(ui);
++	}
++
++	@Override
++	protected void initSystemColorDefaults(UIDefaults table) {
++		int[] active = QtNative.palette(QtNative.GROUP_ACTIVE);
++		int[] disabled = QtNative.palette(QtNative.GROUP_DISABLED);
++		if (active == null || active.length < QtNative.PALETTE_SIZE) {
++			super.initSystemColorDefaults(table);
++			return;
++		}
++		if (disabled == null || disabled.length < QtNative.PALETTE_SIZE) {
++			disabled = active;
++		}
++		String[] colors = {
++			"desktop", hex(active[QtNative.WINDOW]),
++			"activeCaption", hex(active[QtNative.HIGHLIGHT]),
++			"activeCaptionText", hex(active[QtNative.HIGHLIGHTED_TEXT]),
++			"activeCaptionBorder", hex(active[QtNative.DARK]),
++			"inactiveCaption", hex(active[QtNative.MID]),
++			"inactiveCaptionText", hex(active[QtNative.WINDOW_TEXT]),
++			"inactiveCaptionBorder", hex(active[QtNative.DARK]),
++			"window", hex(active[QtNative.WINDOW]),
++			"windowBorder", hex(active[QtNative.DARK]),
++			"windowText", hex(active[QtNative.WINDOW_TEXT]),
++			"menu", hex(active[QtNative.WINDOW]),
++			"menuText", hex(active[QtNative.WINDOW_TEXT]),
++			"text", hex(active[QtNative.BASE]),
++			"textText", hex(active[QtNative.TEXT]),
++			"textHighlight", hex(active[QtNative.HIGHLIGHT]),
++			"textHighlightText", hex(active[QtNative.HIGHLIGHTED_TEXT]),
++			"textInactiveText", hex(disabled[QtNative.TEXT]),
++			"control", hex(active[QtNative.BUTTON_BG]),
++			"controlText", hex(active[QtNative.BUTTON_TEXT]),
++			"controlHighlight", hex(active[QtNative.LIGHT]),
++			"controlLtHighlight", hex(active[QtNative.MIDLIGHT]),
++			"controlShadow", hex(active[QtNative.DARK]),
++			"controlDkShadow", hex(active[QtNative.SHADOW]),
++			"scrollbar", hex(active[QtNative.MID]),
++			"info", hex(active[QtNative.TOOLTIP_BASE]),
++			"infoText", hex(active[QtNative.TOOLTIP_TEXT])
++		};
++		loadSystemColors(table, colors, false);
++	}
++
++	@Override
++	protected void initComponentDefaults(UIDefaults table) {
++		super.initComponentDefaults(table);
++		int[] active = QtNative.palette(QtNative.GROUP_ACTIVE);
++		int[] disabled = QtNative.palette(QtNative.GROUP_DISABLED);
++		if (active == null || active.length < QtNative.PALETTE_SIZE) {
++			return;
++		}
++		if (disabled == null || disabled.length < QtNative.PALETTE_SIZE) {
++			disabled = active;
++		}
++		ColorUIResource window = color(active[QtNative.WINDOW]);
++		ColorUIResource windowText = color(active[QtNative.WINDOW_TEXT]);
++		ColorUIResource base = color(active[QtNative.BASE]);
++		ColorUIResource text = color(active[QtNative.TEXT]);
++		ColorUIResource button = color(active[QtNative.BUTTON_BG]);
++		ColorUIResource buttonText = color(active[QtNative.BUTTON_TEXT]);
++		ColorUIResource highlight = color(active[QtNative.HIGHLIGHT]);
++		ColorUIResource highlightText = color(active[QtNative.HIGHLIGHTED_TEXT]);
++		ColorUIResource tip = color(active[QtNative.TOOLTIP_BASE]);
++		ColorUIResource tipText = color(active[QtNative.TOOLTIP_TEXT]);
++		ColorUIResource disabledText = color(disabled[QtNative.TEXT]);
++		ColorUIResource disabledWindow = color(disabled[QtNative.WINDOW_TEXT]);
++		ColorUIResource disabledButton = color(disabled[QtNative.BUTTON_TEXT]);
++		ColorUIResource mid = color(active[QtNative.MID]);
++		ColorUIResource light = color(active[QtNative.LIGHT]);
++		ColorUIResource dark = color(active[QtNative.DARK]);
++		ColorUIResource shadow = color(active[QtNative.SHADOW]);
++		ColorUIResource alternate = color(active[QtNative.ALTERNATE_BASE]);
++
++		FontUIResource font = qtFont(false);
++		FontUIResource bold = qtFont(true);
++		for (String key : new String[] {
++			"Button.font", "ToggleButton.font", "RadioButton.font", "CheckBox.font",
++			"ComboBox.font", "Label.font", "List.font", "MenuBar.font", "MenuItem.font",
++			"MenuItem.acceleratorFont", "Menu.font", "PopupMenu.font", "OptionPane.font",
++			"Panel.font", "ProgressBar.font", "ScrollPane.font", "Viewport.font",
++			"TabbedPane.font", "Table.font", "TableHeader.font", "TextField.font",
++			"PasswordField.font", "TextArea.font", "TextPane.font", "EditorPane.font",
++			"ToolBar.font", "ToolTip.font", "Tree.font", "Spinner.font",
++			"FormattedTextField.font", "CheckBoxMenuItem.font", "RadioButtonMenuItem.font",
++			"CheckBoxMenuItem.acceleratorFont", "RadioButtonMenuItem.acceleratorFont",
++			"Slider.font", "ColorChooser.font"
++		}) {
++			table.put(key, font);
++		}
++		table.put("TitledBorder.font", bold);
++		table.put("InternalFrame.titleFont", bold);
++		table.put("Menu.font", font);
++
++		int margin = Math.max(2, QtNative.metric(QtNative.PM_BUTTON_MARGIN));
++		InsetsUIResource buttonPad = new InsetsUIResource(margin, margin + 8, margin, margin + 8);
++		Border buttonBorder = new BorderUIResource.EmptyBorderUIResource(buttonPad);
++		table.put("Button.border", buttonBorder);
++		table.put("ToggleButton.border", buttonBorder);
++		table.put("Button.margin", buttonPad);
++		table.put("ToggleButton.margin", buttonPad);
++
++		int frame = Math.max(2, QtNative.metric(QtNative.PM_FRAME_WIDTH));
++		InsetsUIResource fieldPad = new InsetsUIResource(frame, frame + 2, frame, frame + 2);
++		Border fieldBorder = new BorderUIResource.EmptyBorderUIResource(fieldPad);
++		for (String key : new String[] {
++			"TextField.border", "PasswordField.border", "FormattedTextField.border",
++			"TextArea.border", "EditorPane.border", "TextPane.border"
++		}) {
++			table.put(key, fieldBorder);
++		}
++
++		int menuH = Math.max(3, QtNative.metric(QtNative.PM_MENU_H_MARGIN));
++		int menuV = Math.max(3, QtNative.metric(QtNative.PM_MENU_V_MARGIN));
++		table.put("PopupMenu.border", new QtChromeBorder(QtNative.POPUP_MENU,
++				new Insets(menuV, menuH, menuV, menuH)));
++		table.put("MenuBar.border", new QtChromeBorder(QtNative.MENU_BAR, new Insets(1, 2, 1, 2)));
++		table.put("ScrollPane.border", new QtChromeBorder(QtNative.LINE_EDIT,
++				new Insets(frame, frame, frame, frame)));
++		table.put("ToolTip.border", new BorderUIResource.EmptyBorderUIResource(4, 8, 4, 8));
++		table.put("ProgressBar.border", new BorderUIResource.EmptyBorderUIResource(0, 0, 0, 0));
++		table.put("SplitPane.border", new BorderUIResource.EmptyBorderUIResource(0, 0, 0, 0));
++		table.put("SplitPaneDivider.border", new BorderUIResource.EmptyBorderUIResource(0, 0, 0, 0));
++		table.put("ComboBox.border", new BorderUIResource.EmptyBorderUIResource(2, 6, 2, 4));
++		table.put("ComboBox.padding", new InsetsUIResource(2, 4, 2, 18));
++
++		int gap = Math.max(4, QtNative.metric(QtNative.PM_CHECK_LABEL_SPACING));
++		table.put("CheckBox.icon", new QtIndicatorIcon(false));
++		table.put("RadioButton.icon", new QtIndicatorIcon(true));
++		table.put("CheckBox.textIconGap", Integer.valueOf(gap));
++		table.put("RadioButton.textIconGap", Integer.valueOf(gap));
++		table.put("CheckBoxMenuItem.checkIcon", new QtIndicatorIcon(false));
++		table.put("RadioButtonMenuItem.checkIcon", new QtIndicatorIcon(true));
++		table.put("Menu.arrowIcon", new QtArrowIcon(QtNative.ARROW_RIGHT));
++		table.put("Tree.expandedIcon", new QtBranchIcon(true));
++		table.put("Tree.collapsedIcon", new QtBranchIcon(false));
++		table.put("OptionPane.informationIcon", new QtThemeIcon("dialog-information", 32));
++		table.put("OptionPane.warningIcon", new QtThemeIcon("dialog-warning", 32));
++		table.put("OptionPane.errorIcon", new QtThemeIcon("dialog-error", 32));
++		table.put("OptionPane.questionIcon", new QtThemeIcon("dialog-question", 32));
++
++		for (String key : new String[] {
++			"Panel.background", "OptionPane.background", "TabbedPane.background",
++			"MenuBar.background", "Menu.background", "MenuItem.background", "PopupMenu.background",
++			"CheckBox.background", "RadioButton.background", "ToolBar.background",
++			"CheckBoxMenuItem.background", "RadioButtonMenuItem.background",
++			"SplitPane.background", "Slider.background", "Desktop.background",
++			"Separator.background", "ProgressBar.background", "Label.background"
++		}) {
++			table.put(key, window);
++		}
++		table.put("Button.background", button);
++		table.put("Button.foreground", buttonText);
++		table.put("Button.disabledText", disabledButton);
++		table.put("ToggleButton.background", button);
++		table.put("ToggleButton.foreground", buttonText);
++		table.put("Label.foreground", windowText);
++		table.put("Label.disabledForeground", disabledWindow);
++		table.put("Label.disabledShadow", disabledWindow);
++		table.put("CheckBox.foreground", windowText);
++		table.put("RadioButton.foreground", windowText);
++		table.put("TitledBorder.titleColor", windowText);
++
++		String[] textKeys = {
++			"TextField", "PasswordField", "FormattedTextField", "TextArea", "TextPane", "EditorPane", "Spinner"
++		};
++		for (String name : textKeys) {
++			table.put(name + ".background", base);
++			table.put(name + ".foreground", text);
++			table.put(name + ".caretForeground", text);
++			table.put(name + ".inactiveForeground", disabledText);
++			table.put(name + ".selectionBackground", highlight);
++			table.put(name + ".selectionForeground", highlightText);
++		}
++		table.put("List.background", base);
++		table.put("List.foreground", text);
++		table.put("List.selectionBackground", highlight);
++		table.put("List.selectionForeground", highlightText);
++		table.put("ComboBox.background", base);
++		table.put("ComboBox.foreground", text);
++		table.put("ComboBox.selectionBackground", highlight);
++		table.put("ComboBox.selectionForeground", highlightText);
++		table.put("ComboBox.disabledForeground", disabledText);
++		table.put("Table.background", base);
++		table.put("Table.foreground", text);
++		table.put("Table.selectionBackground", highlight);
++		table.put("Table.selectionForeground", highlightText);
++		table.put("Table.gridColor", mid);
++		table.put("Table.alternateRowColor", alternate);
++		table.put("TableHeader.background", button);
++		table.put("TableHeader.foreground", buttonText);
++		table.put("Tree.background", base);
++		table.put("Tree.foreground", text);
++		table.put("Tree.selectionBackground", highlight);
++		table.put("Tree.selectionForeground", highlightText);
++		table.put("Tree.textBackground", base);
++		table.put("Tree.textForeground", text);
++		table.put("Tree.hash", mid);
++		for (String name : new String[] {
++			"MenuItem", "Menu", "CheckBoxMenuItem", "RadioButtonMenuItem"
++		}) {
++			table.put(name + ".selectionBackground", highlight);
++			table.put(name + ".selectionForeground", highlightText);
++			table.put(name + ".foreground", windowText);
++			table.put(name + ".disabledForeground", disabledWindow);
++			table.put(name + ".acceleratorForeground", mid);
++			table.put(name + ".acceleratorSelectionForeground", highlightText);
++		}
++		table.put("TabbedPane.foreground", windowText);
++		table.put("TabbedPane.selected", base);
++		table.put("TabbedPane.contentAreaColor", base);
++		table.put("TabbedPane.highlight", light);
++		table.put("TabbedPane.light", light);
++		table.put("TabbedPane.shadow", dark);
++		table.put("TabbedPane.darkShadow", shadow);
++		table.put("TabbedPane.focus", highlight);
++		int tabH = Math.max(6, QtNative.metric(QtNative.PM_TAB_HSPACE) / 2);
++		int tabV = Math.max(3, QtNative.metric(QtNative.PM_TAB_VSPACE) / 2);
++		table.put("TabbedPane.tabInsets", new InsetsUIResource(tabV, tabH, tabV, tabH));
++		table.put("TabbedPane.contentBorderInsets", new InsetsUIResource(2, 2, 2, 2));
++		table.put("ToolTip.background", tip);
++		table.put("ToolTip.foreground", tipText);
++		table.put("ProgressBar.foreground", highlight);
++		table.put("ProgressBar.selectionForeground", highlightText);
++		table.put("ProgressBar.selectionBackground", text);
++		table.put("Viewport.background", base);
++		table.put("ScrollPane.background", base);
++
++		int bar = Math.max(8, QtNative.metric(QtNative.PM_SCROLLBAR_EXTENT));
++		table.put("ScrollBar.width", Integer.valueOf(bar));
++		table.put("ScrollBar.minimumThumbSize", new DimensionUIResource(bar, bar));
++		table.put("ScrollBar.background", window);
++		int split = Math.max(4, QtNative.metric(QtNative.PM_SPLITTER_WIDTH));
++		table.put("SplitPane.dividerSize", Integer.valueOf(split));
++		table.put("ClassLoader", QtLookAndFeel.class.getClassLoader());
++	}
++
++	private static FontUIResource qtFont(boolean forceBold) {
++		String family = QtNative.fontFamily();
++		if (family == null || family.isBlank()) {
++			family = "SansSerif";
++		}
++		int size = QtNative.fontPointSize();
++		if (size <= 0) {
++			size = 10;
++		}
++		int style = Font.PLAIN;
++		if (forceBold || QtNative.fontWeight() >= 600) {
++			style |= Font.BOLD;
++		}
++		if (QtNative.fontItalic()) {
++			style |= Font.ITALIC;
++		}
++		return new FontUIResource(family, style, size);
++	}
++
++	private static ColorUIResource color(int packed) {
++		return new ColorUIResource((packed >> 16) & 0xff, (packed >> 8) & 0xff, packed & 0xff);
++	}
++
++	private static String hex(int packed) {
++		return String.format("#%06X", packed & 0xffffff);
++	}
++}
++
++/**
++ * Paints a Qt panel behind a Swing border. Children are laid out inside
++ * {@code insets}, so they cover the interior and leave the frame visible.
++ */
++final class QtChromeBorder implements Border, UIResource {
++	private final int control;
++	private final Insets insets;
++
++	QtChromeBorder(int control, Insets insets) {
++		this.control = control;
++		this.insets = insets;
++	}
++
++	@Override
++	public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
++		Graphics2D g2 = (Graphics2D) g.create(x, y, width, height);
++		try {
++			QtImages.paint(g2, width, height, control, QtState.of(c), 0, 0, 0, 0, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	@Override
++	public Insets getBorderInsets(Component c) {
++		return (Insets) insets.clone();
++	}
++
++	@Override
++	public boolean isBorderOpaque() {
++		return false;
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuItemUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuItemUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuItemUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuItemUI.java	2026-12-02 10:31:17.223632575 +0100
+@@ -0,0 +1,55 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Color;
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.JMenuBar;
++import javax.swing.JMenuItem;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicMenuItemUI;
++
++public class QtMenuItemUI extends BasicMenuItemUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtMenuItemUI();
++	}
++
++	@Override
++	protected void paintBackground(Graphics g, JMenuItem menuItem, Color bgColor) {
++		QtMenus.paintItem(g, menuItem);
++	}
++}
++
++final class QtMenus {
++	private QtMenus() {
++	}
++
++	static void paintItem(Graphics g, JMenuItem item) {
++		int control = item.getParent() instanceof JMenuBar ? QtNative.MENU_BAR_ITEM : QtNative.MENU_ITEM;
++		QtImages.paintComponent(g, item, control, QtState.ofMenu(item));
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtMenuUI.java	2026-12-02 10:31:17.223699366 +0100
+@@ -0,0 +1,44 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Color;
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.JMenuItem;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicMenuUI;
++
++public class QtMenuUI extends BasicMenuUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtMenuUI();
++	}
++
++	@Override
++	protected void paintBackground(Graphics g, JMenuItem menuItem, Color bgColor) {
++		QtMenus.paintItem(g, menuItem);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNative.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNative.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNative.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtNative.java	2026-12-02 10:31:17.223766027 +0100
+@@ -0,0 +1,230 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.io.FilenameFilter;
++
++/**
++ * JNI entry points for the Qt 6 style and dialogs used by AWT and Swing.
++ * All methods are safe to call from any thread. The native side owns a
++ * single {@code QApplication} and runs widget work on its thread.
++ */
++public final class QtNative {
++	public static final int BUTTON = 1;
++	public static final int BUTTON_BEVEL = 2;
++	public static final int CHECKBOX = 3;
++	public static final int RADIO = 4;
++	public static final int LINE_EDIT = 5;
++	public static final int TEXT_AREA = 6;
++	public static final int COMBO_BOX = 7;
++	public static final int LIST_ITEM = 8;
++	public static final int HEADER = 9;
++	public static final int SCROLLBAR_H = 10;
++	public static final int SCROLLBAR_V = 11;
++	public static final int SLIDER_H = 12;
++	public static final int SLIDER_V = 13;
++	public static final int PROGRESS_H = 14;
++	public static final int PROGRESS_V = 15;
++	public static final int TAB = 16;
++	public static final int MENU_ITEM = 17;
++	public static final int MENU_BAR_ITEM = 18;
++	public static final int CHECK_MENU = 19;
++	public static final int RADIO_MENU = 20;
++	public static final int SEPARATOR_H = 21;
++	public static final int SEPARATOR_V = 22;
++	public static final int TOOL_BUTTON = 23;
++	public static final int SPIN_UP = 24;
++	public static final int SPIN_DOWN = 25;
++	public static final int GROUP_BOX = 26;
++	public static final int TOOLTIP = 27;
++	public static final int FOCUS_FRAME = 28;
++	public static final int ARROW_UP = 29;
++	public static final int ARROW_DOWN = 30;
++	public static final int ARROW_LEFT = 31;
++	public static final int ARROW_RIGHT = 32;
++	public static final int SPLITTER_H = 33;
++	public static final int SPLITTER_V = 34;
++	public static final int MENU_BAR = 35;
++	public static final int POPUP_MENU = 36;
++	public static final int BRANCH = 37;
++
++	public static final int ENABLED = 1;
++	public static final int HOVER = 2;
++	public static final int PRESSED = 4;
++	public static final int FOCUS = 8;
++	public static final int ON = 16;
++	public static final int SELECTED = 32;
++	public static final int DEFAULT_BUTTON = 64;
++
++	public static final int GROUP_ACTIVE = 0;
++	public static final int GROUP_DISABLED = 1;
++	public static final int GROUP_INACTIVE = 2;
++
++	public static final int WINDOW = 0;
++	public static final int WINDOW_TEXT = 1;
++	public static final int BASE = 2;
++	public static final int TEXT = 3;
++	public static final int BUTTON_BG = 4;
++	public static final int BUTTON_TEXT = 5;
++	public static final int HIGHLIGHT = 6;
++	public static final int HIGHLIGHTED_TEXT = 7;
++	public static final int TOOLTIP_BASE = 8;
++	public static final int TOOLTIP_TEXT = 9;
++	public static final int LINK = 10;
++	public static final int LINK_VISITED = 11;
++	public static final int LIGHT = 12;
++	public static final int MID = 13;
++	public static final int DARK = 14;
++	public static final int SHADOW = 15;
++	public static final int ALTERNATE_BASE = 16;
++	public static final int PLACEHOLDER = 17;
++	public static final int BRIGHT_TEXT = 18;
++	public static final int MIDLIGHT = 19;
++	public static final int PALETTE_SIZE = 20;
++
++	public static final int PM_BUTTON_MARGIN = 1;
++	public static final int PM_INDICATOR_WIDTH = 2;
++	public static final int PM_INDICATOR_HEIGHT = 3;
++	public static final int PM_EXCLUSIVE_WIDTH = 4;
++	public static final int PM_EXCLUSIVE_HEIGHT = 5;
++	public static final int PM_SCROLLBAR_EXTENT = 6;
++	public static final int PM_SLIDER_THICKNESS = 7;
++	public static final int PM_SLIDER_LENGTH = 8;
++	public static final int PM_PROGRESS_HEIGHT = 9;
++	public static final int PM_SPLITTER_WIDTH = 10;
++	public static final int PM_FRAME_WIDTH = 11;
++	public static final int PM_MENU_H_MARGIN = 12;
++	public static final int PM_MENU_V_MARGIN = 13;
++	public static final int PM_HEADER_HEIGHT = 14;
++	public static final int PM_SMALL_ICON = 15;
++	public static final int PM_CHECK_LABEL_SPACING = 16;
++	public static final int PM_ARROW_SIZE = 17;
++	public static final int PM_TAB_HSPACE = 18;
++	public static final int PM_TAB_VSPACE = 19;
++
++	public static final int SUB_GROOVE = 1;
++	public static final int SUB_SLIDER = 2;
++	public static final int SUB_ADD_LINE = 3;
++	public static final int SUB_SUB_LINE = 4;
++
++	public static final int FILE_OPEN = 0;
++	public static final int FILE_SAVE = 1;
++	public static final int FILE_DIRECTORY = 2;
++
++	public static final int MSG_INFO = 0;
++	public static final int MSG_WARNING = 1;
++	public static final int MSG_ERROR = 2;
++	public static final int MSG_QUESTION = 3;
++
++	private static final boolean LOADED;
++
++	static {
++		boolean ok = false;
++		try {
++			if (platformPresent()) {
++				System.loadLibrary("awt_qt");
++				ok = available0();
++			}
++		} catch (Throwable ignored) {
++			ok = false;
++		}
++		LOADED = ok;
++	}
++
++	/**
++	 * Qt has to stay unloaded when there is no display. A failed
++	 * {@code QApplication} startup aborts the process, which would take
++	 * headless Java tools with it.
++	 */
++	private static boolean platformPresent() {
++		return nonempty(System.getenv("DISPLAY"))
++				|| nonempty(System.getenv("WAYLAND_DISPLAY"))
++				|| nonempty(System.getenv("QT_QPA_PLATFORM"));
++	}
++
++	private static boolean nonempty(String value) {
++		return value != null && !value.isEmpty();
++	}
++
++	private QtNative() {
++	}
++
++	public static boolean available() {
++		return LOADED;
++	}
++
++	private static native boolean available0();
++
++	/** Packed {@code 0x00RRGGBB} colors, length {@link #PALETTE_SIZE}. */
++	public static native int[] palette(int group);
++
++	public static native String fontFamily();
++
++	public static native int fontPointSize();
++
++	/** Qt font weight, 1..1000. */
++	public static native int fontWeight();
++
++	public static native boolean fontItalic();
++
++	public static native int metric(int id);
++
++	/**
++	 * Straight ARGB pixels, row-major, length {@code w * h}.
++	 * {@code value}, {@code min}, {@code max} and {@code page} are the
++	 * range for sliders, scroll bars, progress bars and tabs.
++	 * For tabs, {@code value} is the tab shape (0 north, 1 south, 2 west, 3 east)
++	 * and {@code page} is the position (0 only, 1 beginning, 2 middle, 3 end).
++	 */
++	public static native int[] paint(int control, int state, int w, int h,
++			int value, int min, int max, int page, String text);
++
++	/** {@code x, y, width, height} of a scroll bar or slider sub-control. */
++	public static native int[] subRect(int control, int state, int w, int h,
++			int value, int min, int max, int page, int sub);
++
++	public static native int hitTest(int control, int state, int w, int h,
++			int value, int min, int max, int page, int x, int y);
++
++	/**
++	 * @return newline-separated absolute paths, or {@code null} if cancelled
++	 */
++	public static native String fileDialog(int mode, String title, String directory,
++			String nameFilter, boolean multiple, FilenameFilter filter);
++
++	/** @return {@code -1} if cancelled, else {@code 0xRRGGBB} */
++	public static native int colorDialog(String title, int rgb);
++
++	/** @return {@code null} if cancelled, else family, point size, weight and italic separated by newlines */
++	public static native String fontDialog(String title, String family, int pointSize,
++			int weight, boolean italic);
++
++	/** @return index into {@code buttons}, or {@code -1} */
++	public static native int messageBox(int type, String title, String text, String[] buttons);
++
++	/** Straight ARGB pixels of a theme icon, or {@code null}. */
++	public static native int[] themeIcon(String name, int size);
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPasswordFieldUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPasswordFieldUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPasswordFieldUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtPasswordFieldUI.java	2026-12-02 10:31:17.223846058 +0100
+@@ -0,0 +1,54 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicPasswordFieldUI;
++
++public class QtPasswordFieldUI extends BasicPasswordFieldUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtPasswordFieldUI();
++	}
++
++	@Override
++	protected void installDefaults() {
++		super.installDefaults();
++		QtTextFields.install(getComponent());
++	}
++
++	@Override
++	protected void paintBackground(Graphics g) {
++		QtTextFields.background(g, getComponent(), QtNative.LINE_EDIT);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		QtTextFields.background(g, c, QtNative.LINE_EDIT);
++		paint(g, c);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtProgressBarUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtProgressBarUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtProgressBarUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtProgressBarUI.java	2026-12-02 10:31:17.223915279 +0100
+@@ -0,0 +1,83 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Dimension;
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.JProgressBar;
++import javax.swing.LookAndFeel;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicProgressBarUI;
++
++public class QtProgressBarUI extends BasicProgressBarUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtProgressBarUI();
++	}
++
++	@Override
++	protected void installDefaults() {
++		super.installDefaults();
++		LookAndFeel.installProperty(progressBar, "opaque", Boolean.FALSE);
++	}
++
++	@Override
++	protected Dimension getPreferredInnerHorizontal() {
++		return new Dimension(146, Math.max(14, QtNative.metric(QtNative.PM_PROGRESS_HEIGHT)));
++	}
++
++	@Override
++	protected Dimension getPreferredInnerVertical() {
++		return new Dimension(Math.max(14, QtNative.metric(QtNative.PM_PROGRESS_HEIGHT)), 146);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		paint(g, c);
++	}
++
++	@Override
++	public void paint(Graphics g, JComponent c) {
++		JProgressBar bar = progressBar;
++		if (bar == null || c.getWidth() <= 0 || c.getHeight() <= 0) {
++			return;
++		}
++		int min = bar.getMinimum();
++		int max = bar.getMaximum();
++		int value = bar.getValue();
++		if (bar.isIndeterminate()) {
++			min = 0;
++			max = 100;
++			int frames = Math.max(1, getFrameCount());
++			int index = Math.floorMod(getAnimationIndex(), frames);
++			int phase = index % 40;
++			value = phase < 20 ? phase * 5 : (39 - phase) * 5;
++		}
++		String text = bar.isStringPainted() ? bar.getString() : null;
++		int control = bar.getOrientation() == JProgressBar.VERTICAL ? QtNative.PROGRESS_V : QtNative.PROGRESS_H;
++		QtImages.paintComponent(g, c, control, QtState.of(bar), value, min, max, 0, text);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuiet.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuiet.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuiet.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtQuiet.java	2026-12-02 10:31:17.223983320 +0100
+@@ -0,0 +1,71 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Dimension;
++import java.awt.Graphics;
++import javax.swing.JButton;
++import javax.swing.JComponent;
++import javax.swing.plaf.ComponentUI;
++
++/**
++ * A {@code JButton} that receives clicks but never paints. Scroll bars and
++ * combo boxes draw their arrows as part of the Qt control, while Basic still
++ * needs a real button for the mouse handling.
++ */
++final class QtQuietButton extends JButton {
++	private static final ComponentUI QUIET = new ComponentUI() {
++		@Override
++		public void update(Graphics g, JComponent c) {
++		}
++
++		@Override
++		public void paint(Graphics g, JComponent c) {
++		}
++	};
++
++	QtQuietButton(int width, int height) {
++		setOpaque(false);
++		setFocusable(false);
++		setFocusPainted(false);
++		setBorderPainted(false);
++		setContentAreaFilled(false);
++		setRolloverEnabled(false);
++		setRequestFocusEnabled(false);
++		if (width > 0 && height > 0) {
++			setPreferredSize(new Dimension(width, height));
++		}
++	}
++
++	@Override
++	public void updateUI() {
++		setUI(QUIET);
++	}
++
++	@Override
++	public void paint(Graphics g) {
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonMenuItemUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonMenuItemUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonMenuItemUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonMenuItemUI.java	2026-12-02 10:31:17.224049071 +0100
+@@ -0,0 +1,44 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Color;
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.JMenuItem;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicRadioButtonMenuItemUI;
++
++public class QtRadioButtonMenuItemUI extends BasicRadioButtonMenuItemUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtRadioButtonMenuItemUI();
++	}
++
++	@Override
++	protected void paintBackground(Graphics g, JMenuItem menuItem, Color bgColor) {
++		QtMenus.paintItem(g, menuItem);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtRadioButtonUI.java	2026-12-02 10:31:17.224115711 +0100
+@@ -0,0 +1,52 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import java.awt.Rectangle;
++import javax.swing.AbstractButton;
++import javax.swing.JComponent;
++import javax.swing.LookAndFeel;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicRadioButtonUI;
++
++public class QtRadioButtonUI extends BasicRadioButtonUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtRadioButtonUI();
++	}
++
++	@Override
++	protected void installDefaults(AbstractButton b) {
++		super.installDefaults(b);
++		LookAndFeel.installProperty(b, "opaque", Boolean.FALSE);
++		b.setRolloverEnabled(true);
++	}
++
++	@Override
++	protected void paintText(Graphics g, AbstractButton b, Rectangle textRect, String text) {
++		QtText.paintButtonText(g, b, textRect, text);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScrollBarUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScrollBarUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScrollBarUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtScrollBarUI.java	2026-12-02 10:31:17.224181802 +0100
+@@ -0,0 +1,150 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Container;
++import java.awt.Dimension;
++import java.awt.Graphics;
++import java.awt.Rectangle;
++import javax.swing.JButton;
++import javax.swing.JComponent;
++import javax.swing.JScrollBar;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicScrollBarUI;
++
++public class QtScrollBarUI extends BasicScrollBarUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtScrollBarUI();
++	}
++
++	@Override
++	protected JButton createDecreaseButton(int orientation) {
++		return new QtQuietButton(0, 0);
++	}
++
++	@Override
++	protected JButton createIncreaseButton(int orientation) {
++		return new QtQuietButton(0, 0);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		paint(g, c);
++	}
++
++	@Override
++	public void paint(Graphics g, JComponent c) {
++		if (scrollbar == null || c.getWidth() <= 0 || c.getHeight() <= 0) {
++			return;
++		}
++		Range range = range();
++		QtImages.paintComponent(g, c, control(), barState(), scrollbar.getValue(),
++				range.min, range.max, range.extent, null);
++	}
++
++	@Override
++	public Dimension getPreferredSize(JComponent c) {
++		int extent = Math.max(8, QtNative.metric(QtNative.PM_SCROLLBAR_EXTENT));
++		if (scrollbar != null && scrollbar.getOrientation() == JScrollBar.VERTICAL) {
++			return new Dimension(extent, 48);
++		}
++		return new Dimension(48, extent);
++	}
++
++	@Override
++	public void layoutContainer(Container parent) {
++		if (scrollbar == null) {
++			return;
++		}
++		int width = scrollbar.getWidth();
++		int height = scrollbar.getHeight();
++		Range range = range();
++		int state = barState();
++		int control = control();
++		place(decrButton, control, state, width, height, range, QtNative.SUB_SUB_LINE);
++		place(incrButton, control, state, width, height, range, QtNative.SUB_ADD_LINE);
++		apply(thumbRect, QtNative.subRect(control, state, width, height, scrollbar.getValue(),
++				range.min, range.max, range.extent, QtNative.SUB_SLIDER));
++		int[] groove = QtNative.subRect(control, state, width, height, scrollbar.getValue(),
++				range.min, range.max, range.extent, QtNative.SUB_GROOVE);
++		if (groove != null && groove.length >= 4 && groove[2] > 0 && groove[3] > 0) {
++			trackRect.setBounds(groove[0], groove[1], groove[2], groove[3]);
++		} else {
++			trackRect.setBounds(0, 0, width, height);
++		}
++	}
++
++	private void place(JButton button, int control, int state, int width, int height, Range range, int sub) {
++		if (button == null) {
++			return;
++		}
++		int[] rect = QtNative.subRect(control, state, width, height, scrollbar.getValue(),
++				range.min, range.max, range.extent, sub);
++		if (rect == null || rect.length < 4 || rect[2] <= 0 || rect[3] <= 0) {
++			button.setBounds(0, 0, 0, 0);
++		} else {
++			button.setBounds(rect[0], rect[1], rect[2], rect[3]);
++		}
++	}
++
++	private static void apply(Rectangle target, int[] rect) {
++		if (rect != null && rect.length >= 4) {
++			target.setBounds(rect[0], rect[1], Math.max(0, rect[2]), Math.max(0, rect[3]));
++		}
++	}
++
++	private int control() {
++		return scrollbar.getOrientation() == JScrollBar.VERTICAL ? QtNative.SCROLLBAR_V : QtNative.SCROLLBAR_H;
++	}
++
++	private int barState() {
++		int state = QtState.of(scrollbar);
++		if (isDragging) {
++			state |= QtNative.PRESSED;
++		}
++		if (isThumbRollover()) {
++			state |= QtNative.HOVER;
++		}
++		return state;
++	}
++
++	private Range range() {
++		Range range = new Range();
++		range.extent = Math.max(0, scrollbar.getVisibleAmount());
++		range.min = scrollbar.getMinimum();
++		range.max = scrollbar.getMaximum() - range.extent;
++		if (range.max < range.min) {
++			range.max = range.min;
++		}
++		return range;
++	}
++
++	private static final class Range {
++		int min;
++		int max;
++		int extent;
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSeparatorUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSeparatorUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSeparatorUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSeparatorUI.java	2026-12-02 10:31:17.224253413 +0100
+@@ -0,0 +1,57 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Dimension;
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.JSeparator;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicSeparatorUI;
++
++public class QtSeparatorUI extends BasicSeparatorUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtSeparatorUI();
++	}
++
++	@Override
++	public void paint(Graphics g, JComponent c) {
++		int orientation = JSeparator.HORIZONTAL;
++		if (c instanceof JSeparator separator) {
++			orientation = separator.getOrientation();
++		}
++		int control = orientation == JSeparator.VERTICAL ? QtNative.SEPARATOR_V : QtNative.SEPARATOR_H;
++		QtImages.paintComponent(g, c, control, QtState.of(c));
++	}
++
++	@Override
++	public Dimension getPreferredSize(JComponent c) {
++		if (c instanceof JSeparator separator && separator.getOrientation() == JSeparator.VERTICAL) {
++			return new Dimension(2, 0);
++		}
++		return new Dimension(0, 2);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSliderUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSliderUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSliderUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSliderUI.java	2026-12-02 10:31:17.224318804 +0100
+@@ -0,0 +1,124 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import java.awt.Rectangle;
++import java.awt.event.MouseAdapter;
++import java.awt.event.MouseEvent;
++import javax.swing.JComponent;
++import javax.swing.JSlider;
++import javax.swing.LookAndFeel;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicSliderUI;
++
++public class QtSliderUI extends BasicSliderUI {
++	private boolean inside;
++	private final MouseAdapter hover = new MouseAdapter() {
++		@Override
++		public void mouseEntered(MouseEvent e) {
++			inside = true;
++			slider.repaint();
++		}
++
++		@Override
++		public void mouseExited(MouseEvent e) {
++			inside = false;
++			slider.repaint();
++		}
++	};
++
++	public QtSliderUI(JSlider slider) {
++		super(slider);
++	}
++
++	public static ComponentUI createUI(JComponent c) {
++		return new QtSliderUI((JSlider) c);
++	}
++
++	@Override
++	protected void installDefaults(JSlider slider) {
++		super.installDefaults(slider);
++		LookAndFeel.installProperty(slider, "opaque", Boolean.FALSE);
++	}
++
++	@Override
++	protected void installListeners(JSlider slider) {
++		super.installListeners(slider);
++		slider.addMouseListener(hover);
++	}
++
++	@Override
++	protected void uninstallListeners(JSlider slider) {
++		slider.removeMouseListener(hover);
++		super.uninstallListeners(slider);
++	}
++
++	@Override
++	protected void calculateThumbLocation() {
++		super.calculateThumbLocation();
++		Rectangle area = trackRect;
++		if (area == null || area.width <= 0 || area.height <= 0) {
++			return;
++		}
++		int control = slider.getOrientation() == JSlider.VERTICAL ? QtNative.SLIDER_V : QtNative.SLIDER_H;
++		int[] rect = QtNative.subRect(control, state(), area.width, area.height,
++				slider.getValue(), slider.getMinimum(), slider.getMaximum(), 0, QtNative.SUB_SLIDER);
++		if (rect != null && rect.length >= 4 && rect[2] > 0 && rect[3] > 0) {
++			thumbRect.setBounds(area.x + rect[0], area.y + rect[1], rect[2], rect[3]);
++		}
++	}
++
++	@Override
++	public void paint(Graphics g, JComponent c) {
++		Rectangle area = trackRect;
++		if (area != null && area.width > 0 && area.height > 0) {
++			int control = slider.getOrientation() == JSlider.VERTICAL ? QtNative.SLIDER_V : QtNative.SLIDER_H;
++			Graphics2D g2 = (Graphics2D) g.create();
++			try {
++				g2.translate(area.x, area.y);
++				QtImages.paint(g2, area.width, area.height, control, state(),
++						slider.getValue(), slider.getMinimum(), slider.getMaximum(), 0, null);
++			} finally {
++				g2.dispose();
++			}
++		}
++		paintTicks(g);
++		paintLabels(g);
++	}
++
++	private int state() {
++		int flags = QtState.of(slider);
++		if (inside) {
++			flags |= QtNative.HOVER;
++		}
++		if (isDragging()) {
++			flags |= QtNative.PRESSED;
++		}
++		return flags;
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpinnerUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpinnerUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpinnerUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSpinnerUI.java	2026-12-02 10:31:17.224383745 +0100
+@@ -0,0 +1,75 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Component;
++import java.awt.Dimension;
++import java.awt.Graphics;
++import javax.swing.JButton;
++import javax.swing.JComponent;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicSpinnerUI;
++
++public class QtSpinnerUI extends BasicSpinnerUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtSpinnerUI();
++	}
++
++	@Override
++	protected Component createNextButton() {
++		JButton button = arrow(QtNative.SPIN_UP);
++		button.setName("Spinner.nextButton");
++		installNextButtonListeners(button);
++		return button;
++	}
++
++	@Override
++	protected Component createPreviousButton() {
++		JButton button = arrow(QtNative.SPIN_DOWN);
++		button.setName("Spinner.previousButton");
++		installPreviousButtonListeners(button);
++		return button;
++	}
++
++	private static JButton arrow(int control) {
++		JButton button = new JButton() {
++			@Override
++			public void updateUI() {
++				setUI(new ComponentUI() {
++				});
++			}
++
++			@Override
++			public void paint(Graphics g) {
++				QtImages.paint(g, getWidth(), getHeight(), control, QtState.of(this), 0, 0, 0, 0, null);
++			}
++		};
++		button.setOpaque(false);
++		button.setFocusable(false);
++		button.setPreferredSize(new Dimension(16, 14));
++		return button;
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSplitPaneUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSplitPaneUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSplitPaneUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtSplitPaneUI.java	2026-12-02 10:31:17.224447986 +0100
+@@ -0,0 +1,55 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.JSplitPane;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicSplitPaneDivider;
++import javax.swing.plaf.basic.BasicSplitPaneUI;
++
++public class QtSplitPaneUI extends BasicSplitPaneUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtSplitPaneUI();
++	}
++
++	@Override
++	public BasicSplitPaneDivider createDefaultDivider() {
++		return new BasicSplitPaneDivider(this) {
++			@Override
++			public void paint(Graphics g) {
++				int control = orientation == JSplitPane.HORIZONTAL_SPLIT
++						? QtNative.SPLITTER_V : QtNative.SPLITTER_H;
++				int state = splitPane == null ? QtNative.ENABLED : QtState.of(splitPane);
++				if (isMouseOver()) {
++					state |= QtNative.HOVER;
++				}
++				QtImages.paint(g, getWidth(), getHeight(), control, state, 0, 0, 0, 0, null);
++			}
++		};
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtState.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtState.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtState.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtState.java	2026-12-02 10:31:17.224512526 +0100
+@@ -0,0 +1,95 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Component;
++import javax.swing.AbstractButton;
++import javax.swing.ButtonModel;
++import javax.swing.JButton;
++import javax.swing.JCheckBoxMenuItem;
++import javax.swing.JMenu;
++import javax.swing.JMenuItem;
++import javax.swing.JRadioButtonMenuItem;
++import javax.swing.JToolBar;
++
++/**
++ * Maps Swing component state onto the bit field understood by {@link QtNative}.
++ */
++public final class QtState {
++	private QtState() {
++	}
++
++	public static int of(Component component) {
++		int state = 0;
++		if (component.isEnabled()) {
++			state |= QtNative.ENABLED;
++		}
++		if (component.isFocusOwner()) {
++			state |= QtNative.FOCUS;
++		}
++		return state;
++	}
++
++	public static int of(AbstractButton button) {
++		int state = of((Component) button);
++		ButtonModel model = button.getModel();
++		if (model.isRollover()) {
++			state |= QtNative.HOVER;
++		}
++		if (model.isArmed() && model.isPressed()) {
++			state |= QtNative.PRESSED;
++		}
++		if (model.isSelected()) {
++			state |= QtNative.ON;
++		}
++		if (button instanceof JButton push && push.isDefaultButton()) {
++			state |= QtNative.DEFAULT_BUTTON;
++		}
++		return state;
++	}
++
++	public static int ofMenu(JMenuItem item) {
++		int state = of((Component) item);
++		ButtonModel model = item.getModel();
++		if (model.isArmed() || (item instanceof JMenu && model.isSelected())) {
++			state |= QtNative.SELECTED | QtNative.HOVER;
++		}
++		if (item.isSelected()
++				&& (item instanceof JCheckBoxMenuItem || item instanceof JRadioButtonMenuItem)) {
++			state |= QtNative.ON;
++		}
++		return state;
++	}
++
++	public static boolean inToolBar(Component component) {
++		for (Component parent = component; parent != null; parent = parent.getParent()) {
++			if (parent instanceof JToolBar) {
++				return true;
++			}
++		}
++		return false;
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTabbedPaneUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTabbedPaneUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTabbedPaneUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTabbedPaneUI.java	2026-12-02 10:31:17.224580587 +0100
+@@ -0,0 +1,128 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Color;
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import java.awt.Insets;
++import javax.swing.JComponent;
++import javax.swing.JTabbedPane;
++import javax.swing.UIManager;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicTabbedPaneUI;
++
++public class QtTabbedPaneUI extends BasicTabbedPaneUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtTabbedPaneUI();
++	}
++
++	@Override
++	protected void paintTabBackground(Graphics g, int tabPlacement, int tabIndex, int x, int y, int w, int h,
++			boolean isSelected) {
++		int shape = switch (tabPlacement) {
++			case BOTTOM -> 1;
++			case LEFT -> 2;
++			case RIGHT -> 3;
++			default -> 0;
++		};
++		int count = tabPane.getTabCount();
++		int position;
++		if (count <= 1) {
++			position = 0;
++		} else if (tabIndex == 0) {
++			position = 1;
++		} else if (tabIndex == count - 1) {
++			position = 3;
++		} else {
++			position = 2;
++		}
++		int state = QtState.of(tabPane);
++		if (isSelected) {
++			state |= QtNative.SELECTED;
++		}
++		if (!tabPane.isEnabledAt(tabIndex)) {
++			state &= ~QtNative.ENABLED;
++		}
++		Graphics2D g2 = (Graphics2D) g.create();
++		try {
++			g2.translate(x, y);
++			QtImages.paint(g2, w, h, QtNative.TAB, state, shape, 0, 0, position, null);
++		} finally {
++			g2.dispose();
++		}
++	}
++
++	@Override
++	protected void paintTabBorder(Graphics g, int tabPlacement, int tabIndex, int x, int y, int w, int h,
++			boolean isSelected) {
++	}
++
++	@Override
++	protected void paintFocusIndicator(Graphics g, int tabPlacement, java.awt.Rectangle[] rects, int tabIndex,
++			java.awt.Rectangle iconRect, java.awt.Rectangle textRect, boolean isSelected) {
++	}
++
++	@Override
++	protected void paintContentBorder(Graphics g, int tabPlacement, int selectedIndex) {
++		Insets insets = tabPane.getInsets();
++		int x = insets.left;
++		int y = insets.top;
++		int width = tabPane.getWidth() - insets.left - insets.right;
++		int height = tabPane.getHeight() - insets.top - insets.bottom;
++		int tabWidth = calculateTabAreaWidth(tabPlacement, runCount, maxTabWidth);
++		int tabHeight = calculateTabAreaHeight(tabPlacement, runCount, maxTabHeight);
++		switch (tabPlacement) {
++		case LEFT:
++			x += tabWidth;
++			width -= tabWidth;
++			break;
++		case RIGHT:
++			width -= tabWidth;
++			break;
++		case BOTTOM:
++			height -= tabHeight;
++			break;
++		default:
++			y += tabHeight;
++			height -= tabHeight;
++			break;
++		}
++		if (width <= 0 || height <= 0) {
++			return;
++		}
++		Color background = UIManager.getColor("TabbedPane.contentAreaColor");
++		if (background != null) {
++			g.setColor(background);
++			g.fillRect(x, y, width, height);
++		}
++		Color edge = UIManager.getColor("TabbedPane.shadow");
++		if (edge != null) {
++			g.setColor(edge);
++			g.drawRect(x, y, width - 1, height - 1);
++		}
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextAreaUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextAreaUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextAreaUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextAreaUI.java	2026-12-02 10:31:17.224646118 +0100
+@@ -0,0 +1,54 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicTextAreaUI;
++
++public class QtTextAreaUI extends BasicTextAreaUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtTextAreaUI();
++	}
++
++	@Override
++	protected void installDefaults() {
++		super.installDefaults();
++		QtTextFields.install(getComponent());
++	}
++
++	@Override
++	protected void paintBackground(Graphics g) {
++		QtTextFields.background(g, getComponent(), QtNative.TEXT_AREA);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		QtTextFields.background(g, c, QtNative.TEXT_AREA);
++		paint(g, c);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFieldUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFieldUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFieldUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextFieldUI.java	2026-12-02 10:31:17.224709999 +0100
+@@ -0,0 +1,69 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.LookAndFeel;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicTextFieldUI;
++import javax.swing.text.JTextComponent;
++
++public class QtTextFieldUI extends BasicTextFieldUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtTextFieldUI();
++	}
++
++	@Override
++	protected void installDefaults() {
++		super.installDefaults();
++		QtTextFields.install(getComponent());
++	}
++
++	@Override
++	protected void paintBackground(Graphics g) {
++		QtTextFields.background(g, getComponent(), QtNative.LINE_EDIT);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		QtTextFields.background(g, c, QtNative.LINE_EDIT);
++		paint(g, c);
++	}
++}
++
++final class QtTextFields {
++	private QtTextFields() {
++	}
++
++	static void install(JTextComponent component) {
++		LookAndFeel.installProperty(component, "opaque", Boolean.FALSE);
++	}
++
++	static void background(Graphics g, JComponent component, int control) {
++		QtImages.paintComponent(g, component, control, QtState.of(component));
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextPaneUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextPaneUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextPaneUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtTextPaneUI.java	2026-12-02 10:31:17.224777710 +0100
+@@ -0,0 +1,54 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicTextPaneUI;
++
++public class QtTextPaneUI extends BasicTextPaneUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtTextPaneUI();
++	}
++
++	@Override
++	protected void installDefaults() {
++		super.installDefaults();
++		QtTextFields.install(getComponent());
++	}
++
++	@Override
++	protected void paintBackground(Graphics g) {
++		QtTextFields.background(g, getComponent(), QtNative.TEXT_AREA);
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		QtTextFields.background(g, c, QtNative.TEXT_AREA);
++		paint(g, c);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtToolTipUI.java new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtToolTipUI.java
+--- old27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtToolTipUI.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/share/classes/com/sun/java/swing/plaf/qt/QtToolTipUI.java	2026-12-02 10:31:17.224845870 +0100
+@@ -0,0 +1,43 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package com.sun.java.swing.plaf.qt;
++
++import java.awt.Graphics;
++import javax.swing.JComponent;
++import javax.swing.plaf.ComponentUI;
++import javax.swing.plaf.basic.BasicToolTipUI;
++
++public class QtToolTipUI extends BasicToolTipUI {
++	public static ComponentUI createUI(JComponent c) {
++		return new QtToolTipUI();
++	}
++
++	@Override
++	public void update(Graphics g, JComponent c) {
++		QtImages.paintComponent(g, c, QtNative.TOOLTIP, QtState.of(c));
++		paint(g, c);
++	}
++}
+diff -Naur old27/src/java.desktop/share/classes/javax/swing/UIManager.java new27/src/java.desktop/share/classes/javax/swing/UIManager.java
+--- old27/src/java.desktop/share/classes/javax/swing/UIManager.java	2026-10-24 18:51:34.000000000 +0200
++++ new27/src/java.desktop/share/classes/javax/swing/UIManager.java	2026-12-02 10:31:17.220529726 +0100
+@@ -417,7 +417,10 @@
+             iLAFs.add(new LookAndFeelInfo("Mac OS X", "com.apple.laf.AquaLookAndFeel"));
+         }
+         else {
+-            // GTK is not shipped on Windows.
++            // GTK is not shipped on Windows. Qt is preferred and GTK remains
++            // as a fallback when libawt_qt cannot start.
++            iLAFs.add(new LookAndFeelInfo("Qt",
++                  "com.sun.java.swing.plaf.qt.QtLookAndFeel"));
+             iLAFs.add(new LookAndFeelInfo("GTK+",
+                   "com.sun.java.swing.plaf.gtk.GTKLookAndFeel"));
+         }
+@@ -681,6 +684,11 @@
+         if (osType == OSInfo.OSType.WINDOWS) {
+             return "com.sun.java.swing.plaf.windows.WindowsLookAndFeel";
+         } else {
++            if (osType != OSInfo.OSType.MACOSX
++                    && !java.awt.GraphicsEnvironment.isHeadless()
++                    && com.sun.java.swing.plaf.qt.QtNative.available()) {
++                return "com.sun.java.swing.plaf.qt.QtLookAndFeel";
++            }
+             Toolkit toolkit = Toolkit.getDefaultToolkit();
+             if (toolkit instanceof SunToolkit) {
+                 SunToolkit suntk = (SunToolkit)toolkit;
+@@ -1398,13 +1406,37 @@
+             return;
+         }
+ 
+-        String lafName = getCrossPlatformLookAndFeelClassName();
+-        lafName = swingProps.getProperty(defaultLAFKey, lafName);
++        String requested = swingProps.getProperty(defaultLAFKey);
++        String lafName = requested;
++        OSInfo.OSType osType = OSInfo.getOSType();
++        boolean linux = osType != OSInfo.OSType.WINDOWS
++                && osType != OSInfo.OSType.MACOSX;
++        if (lafName == null) {
++            lafName = linux ? getSystemLookAndFeelClassName()
++                            : getCrossPlatformLookAndFeelClassName();
++        }
++
++        if (tryLookAndFeel(lafName) || !linux || requested != null) {
++            if (getLAFState().lookAndFeel == null) {
++                throw new Error("Cannot load " + lafName);
++            }
++            return;
++        }
++        if (tryLookAndFeel("com.sun.java.swing.plaf.gtk.GTKLookAndFeel")) {
++            return;
++        }
++        String metal = getCrossPlatformLookAndFeelClassName();
++        if (!tryLookAndFeel(metal)) {
++            throw new Error("Cannot load " + metal);
++        }
++    }
+ 
++    private static boolean tryLookAndFeel(String lafName) {
+         try {
+             setLookAndFeel(lafName);
++            return true;
+         } catch (Exception e) {
+-            throw new Error("Cannot load " + lafName);
++            return false;
+         }
+     }
+ 
+diff -Naur old27/src/java.desktop/unix/classes/sun/awt/X11/QtFileDialogPeer.java new27/src/java.desktop/unix/classes/sun/awt/X11/QtFileDialogPeer.java
+--- old27/src/java.desktop/unix/classes/sun/awt/X11/QtFileDialogPeer.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/unix/classes/sun/awt/X11/QtFileDialogPeer.java	2026-12-02 10:31:17.224999462 +0100
+@@ -0,0 +1,143 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package sun.awt.X11;
++
++import java.awt.FileDialog;
++import java.awt.peer.FileDialogPeer;
++import java.io.File;
++import java.io.FilenameFilter;
++
++import com.sun.java.swing.plaf.qt.QtNative;
++
++import sun.awt.AWTAccessor;
++
++/**
++ * {@link FileDialogPeer} backed by {@code QFileDialog}.
++ * The dialog runs off the toolkit thread and does not hold the AWT lock,
++ * because the Qt thread can call back into a {@link FilenameFilter}.
++ */
++final class QtFileDialogPeer extends XDialogPeer implements FileDialogPeer {
++	private final FileDialog dialog;
++	private volatile boolean quit;
++
++	QtFileDialogPeer(FileDialog target) {
++		super(target);
++		this.dialog = target;
++	}
++
++	@Override
++	public void setVisible(boolean visible) {
++		if (visible) {
++			quit = false;
++			Thread thread = new Thread(this::showNativeDialog, "QtFileDialog");
++			thread.setDaemon(true);
++			thread.start();
++		} else {
++			quit = true;
++		}
++	}
++
++	@Override
++	public void dispose() {
++		quit = true;
++		super.dispose();
++	}
++
++	@Override
++	public void setDirectory(String dir) {
++	}
++
++	@Override
++	public void setFile(String file) {
++	}
++
++	@Override
++	public void setFilenameFilter(FilenameFilter filter) {
++	}
++
++	private void showNativeDialog() {
++		try {
++			if (quit) {
++				return;
++			}
++			String chosen = QtNative.fileDialog(mode(), dialog.getTitle(), initialPath(),
++					null, dialog.isMultipleMode(), dialog.getFilenameFilter());
++			if (!quit) {
++				apply(chosen);
++			}
++		} finally {
++			if (dialog.isVisible()) {
++				dialog.setVisible(false);
++			}
++		}
++	}
++
++	private int mode() {
++		return dialog.getMode() == FileDialog.SAVE ? QtNative.FILE_SAVE : QtNative.FILE_OPEN;
++	}
++
++	/**
++	 * QFileDialog takes one path. A directory plus a file name is joined so
++	 * an existing file is selected and a new save name is prefilled.
++	 */
++	private String initialPath() {
++		String directory = dialog.getDirectory();
++		String file = dialog.getFile();
++		if (file == null || file.isEmpty()) {
++			return directory;
++		}
++		if (directory == null || directory.isEmpty()) {
++			return file;
++		}
++		if (directory.endsWith(File.separator)) {
++			return directory + file;
++		}
++		return directory + File.separator + file;
++	}
++
++	private void apply(String chosen) {
++		AWTAccessor.FileDialogAccessor accessor = AWTAccessor.getFileDialogAccessor();
++		if (chosen == null || chosen.isEmpty()) {
++			accessor.setDirectory(dialog, null);
++			accessor.setFile(dialog, null);
++			accessor.setFiles(dialog, null);
++			return;
++		}
++		String[] paths = chosen.split("\n");
++		File first = new File(paths[0]);
++		String directory = first.getParent();
++		if (directory != null && !directory.endsWith(File.separator)) {
++			directory = directory + File.separator;
++		}
++		accessor.setDirectory(dialog, directory);
++		accessor.setFile(dialog, first.getName());
++		File[] files = new File[paths.length];
++		for (int i = 0; i < paths.length; i++) {
++			files[i] = new File(paths[i]);
++		}
++		accessor.setFiles(dialog, files);
++	}
++}
+diff -Naur old27/src/java.desktop/unix/classes/sun/awt/X11/QtPeerPainter.java new27/src/java.desktop/unix/classes/sun/awt/X11/QtPeerPainter.java
+--- old27/src/java.desktop/unix/classes/sun/awt/X11/QtPeerPainter.java	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/unix/classes/sun/awt/X11/QtPeerPainter.java	2026-12-02 10:31:17.224928222 +0100
+@@ -0,0 +1,163 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++package sun.awt.X11;
++
++import java.awt.Graphics;
++import java.awt.Graphics2D;
++import java.awt.SystemColor;
++
++import com.sun.java.swing.plaf.qt.QtImages;
++import com.sun.java.swing.plaf.qt.QtNative;
++
++/**
++ * Draws AWT peer chrome with the Qt style and fills {@link SystemColor}
++ * from the Qt palette. Scroll bars stay on the Motif painter: their mouse
++ * geometry does not match Qt sub-controls, and a Qt image with Motif hits
++ * would move the thumb to the wrong place. System colors still tint them.
++ */
++final class QtPeerPainter {
++	private QtPeerPainter() {
++	}
++
++	static boolean available() {
++		return QtNative.available();
++	}
++
++	static int state(boolean enabled, boolean pressed, boolean focus, boolean on) {
++		int state = 0;
++		if (enabled) {
++			state |= QtNative.ENABLED;
++		}
++		if (pressed) {
++			state |= QtNative.PRESSED;
++		}
++		if (focus) {
++			state |= QtNative.FOCUS;
++		}
++		if (on) {
++			state |= QtNative.ON;
++		}
++		return state;
++	}
++
++	static boolean button(Graphics g, int width, int height, int state) {
++		return paint(g, 0, 0, width, height, QtNative.BUTTON_BEVEL, state);
++	}
++
++	static boolean indicator(Graphics g, int x, int y, int width, int height,
++			boolean radio, int state) {
++		return paint(g, x, y, width, height, radio ? QtNative.RADIO : QtNative.CHECKBOX, state);
++	}
++
++	static boolean choice(Graphics g, int width, int height, int state) {
++		return paint(g, 0, 0, width, height, QtNative.COMBO_BOX, state);
++	}
++
++	static boolean lineEdit(Graphics g, int width, int height, int state) {
++		return paint(g, 0, 0, width, height, QtNative.LINE_EDIT, state);
++	}
++
++	static boolean textArea(Graphics g, int width, int height, int state) {
++		return paint(g, 0, 0, width, height, QtNative.TEXT_AREA, state);
++	}
++
++	/**
++	 * @return false when Qt is unavailable, so the caller keeps the Motif paint
++	 */
++	static boolean paint(Graphics g, int x, int y, int width, int height, int control, int state) {
++		if (!available() || g == null || width <= 0 || height <= 0 || !(g instanceof Graphics2D)) {
++			return false;
++		}
++		Graphics copy = g.create();
++		try {
++			copy.translate(x, y);
++			copy.clipRect(0, 0, width, height);
++			QtImages.paint(copy, width, height, control, state, 0, 0, 0, 0, null);
++			return true;
++		} finally {
++			copy.dispose();
++		}
++	}
++
++	/**
++	 * Copies the Qt palette into the {@link SystemColor} array.
++	 * Values include alpha because {@code SystemColor} stores the int directly.
++	 *
++	 * @return false when the palette cannot be read, so Motif colors stay in place
++	 */
++	static boolean loadSystemColors(int[] systemColors) {
++		if (!available() || systemColors == null || systemColors.length < SystemColor.NUM_COLORS) {
++			return false;
++		}
++		int[] active = QtNative.palette(QtNative.GROUP_ACTIVE);
++		int[] inactive = QtNative.palette(QtNative.GROUP_INACTIVE);
++		int[] disabled = QtNative.palette(QtNative.GROUP_DISABLED);
++		if (!complete(active)) {
++			return false;
++		}
++		if (!complete(inactive)) {
++			inactive = active;
++		}
++		if (!complete(disabled)) {
++			disabled = active;
++		}
++		systemColors[SystemColor.DESKTOP] = argb(active[QtNative.WINDOW]);
++		systemColors[SystemColor.ACTIVE_CAPTION] = argb(active[QtNative.HIGHLIGHT]);
++		systemColors[SystemColor.ACTIVE_CAPTION_TEXT] = argb(active[QtNative.HIGHLIGHTED_TEXT]);
++		systemColors[SystemColor.ACTIVE_CAPTION_BORDER] = argb(active[QtNative.WINDOW]);
++		systemColors[SystemColor.INACTIVE_CAPTION] = argb(inactive[QtNative.WINDOW]);
++		systemColors[SystemColor.INACTIVE_CAPTION_TEXT] = argb(inactive[QtNative.WINDOW_TEXT]);
++		systemColors[SystemColor.INACTIVE_CAPTION_BORDER] = argb(inactive[QtNative.WINDOW]);
++		systemColors[SystemColor.WINDOW] = argb(active[QtNative.WINDOW]);
++		systemColors[SystemColor.WINDOW_BORDER] = argb(active[QtNative.MID]);
++		systemColors[SystemColor.WINDOW_TEXT] = argb(active[QtNative.WINDOW_TEXT]);
++		systemColors[SystemColor.MENU] = argb(active[QtNative.WINDOW]);
++		systemColors[SystemColor.MENU_TEXT] = argb(active[QtNative.WINDOW_TEXT]);
++		systemColors[SystemColor.TEXT] = argb(active[QtNative.BASE]);
++		systemColors[SystemColor.TEXT_TEXT] = argb(active[QtNative.TEXT]);
++		systemColors[SystemColor.TEXT_HIGHLIGHT] = argb(active[QtNative.HIGHLIGHT]);
++		systemColors[SystemColor.TEXT_HIGHLIGHT_TEXT] = argb(active[QtNative.HIGHLIGHTED_TEXT]);
++		systemColors[SystemColor.TEXT_INACTIVE_TEXT] = argb(disabled[QtNative.TEXT]);
++		systemColors[SystemColor.CONTROL] = argb(active[QtNative.BUTTON_BG]);
++		systemColors[SystemColor.CONTROL_TEXT] = argb(active[QtNative.BUTTON_TEXT]);
++		systemColors[SystemColor.CONTROL_HIGHLIGHT] = argb(active[QtNative.LIGHT]);
++		systemColors[SystemColor.CONTROL_LT_HIGHLIGHT] = argb(active[QtNative.MIDLIGHT]);
++		systemColors[SystemColor.CONTROL_SHADOW] = argb(active[QtNative.DARK]);
++		systemColors[SystemColor.CONTROL_DK_SHADOW] = argb(active[QtNative.SHADOW]);
++		systemColors[SystemColor.SCROLLBAR] = argb(active[QtNative.WINDOW]);
++		systemColors[SystemColor.INFO] = argb(active[QtNative.TOOLTIP_BASE]);
++		systemColors[SystemColor.INFO_TEXT] = argb(active[QtNative.TOOLTIP_TEXT]);
++		return true;
++	}
++
++	private static boolean complete(int[] palette) {
++		return palette != null && palette.length >= QtNative.PALETTE_SIZE;
++	}
++
++	private static int argb(int rgb) {
++		return 0xff000000 | (rgb & 0xffffff);
++	}
++}
+diff -Naur old27/src/java.desktop/unix/classes/sun/awt/X11/XButtonPeer.java new27/src/java.desktop/unix/classes/sun/awt/X11/XButtonPeer.java
+--- old27/src/java.desktop/unix/classes/sun/awt/X11/XButtonPeer.java	2026-10-24 18:51:34.000000000 +0200
++++ new27/src/java.desktop/unix/classes/sun/awt/X11/XButtonPeer.java	2026-12-02 10:31:17.220748829 +0100
+@@ -217,12 +217,16 @@
+     void paintPeer(final Graphics g) {
+         if (!disposed) {
+             Dimension size = getPeerSize();
+-            g.setColor( getPeerBackground() );   /* erase the existing button remains */
+-            g.fillRect(0,0, size.width , size.height);
+-            paintBorder(g,borderInsets.left,
+-                        borderInsets.top,
+-                        size.width-(borderInsets.left+borderInsets.right),
+-                        size.height-(borderInsets.top+borderInsets.bottom));
++            boolean qt = QtPeerPainter.button(g, size.width, size.height,
++                    QtPeerPainter.state(isEnabled(), pressed && armed, hasFocus(), false));
++            if (!qt) {
++                g.setColor( getPeerBackground() );   /* erase the existing button remains */
++                g.fillRect(0,0, size.width , size.height);
++                paintBorder(g,borderInsets.left,
++                            borderInsets.top,
++                            size.width-(borderInsets.left+borderInsets.right),
++                            size.height-(borderInsets.top+borderInsets.bottom));
++            }
+ 
+             FontMetrics fm = g.getFontMetrics();
+ 
+@@ -250,13 +254,13 @@
+             g.setFont(f);
+ 
+             // perform UI specific press action, e.g. Windows L&F shifts text
+-            if (pressed && armed) {
++            if (!qt && pressed && armed) {
+                 paintButtonPressed(g,target);
+             }
+ 
+             paintText(g, target, textRect, text);
+ 
+-            if (hasFocus()) {
++            if (!qt && hasFocus()) {
+                 // paint UI specific focus
+                 paintFocus(g,focusInsets.left,
+                            focusInsets.top,
+@@ -293,9 +297,14 @@
+         /* Draw the Text */
+         if(isEnabled()) {
+             /*** paint the text normally */
+-            g.setColor(getPeerForeground());
++            g.setColor(buttonTextColor());
+             BasicGraphicsUtils.drawStringUnderlineCharAt(g,text,mnemonicIndex , textRect.x , textRect.y + fm.getAscent() );
+         }
++        else if (QtPeerPainter.available()) {
++            g.setColor(SystemColor.textInactiveText);
++            BasicGraphicsUtils.drawStringUnderlineCharAt(g,text, mnemonicIndex,
++                                                         textRect.x, textRect.y + fm.getAscent());
++        }
+         else {
+             /*** paint the text disabled ***/
+             g.setColor(getPeerBackground().brighter());
+@@ -306,4 +315,17 @@
+                                                          textRect.x - 1, textRect.y + fm.getAscent() - 1);
+         }
+     }
++
++    private Color buttonTextColor() {
++        if (target.isForegroundSet()) {
++            Color fg = getPeerForeground();
++            if (fg != null) {
++                return fg;
++            }
++        }
++        if (QtPeerPainter.available()) {
++            return SystemColor.controlText;
++        }
++        return getPeerForeground();
++    }
+ }
+diff -Naur old27/src/java.desktop/unix/classes/sun/awt/X11/XCheckboxPeer.java new27/src/java.desktop/unix/classes/sun/awt/X11/XCheckboxPeer.java
+--- old27/src/java.desktop/unix/classes/sun/awt/X11/XCheckboxPeer.java	2026-10-24 18:51:34.000000000 +0200
++++ new27/src/java.desktop/unix/classes/sun/awt/X11/XCheckboxPeer.java	2026-12-02 10:31:17.220831790 +0100
+@@ -323,7 +323,7 @@
+             paintText(g, textRect, label);
+         }
+ 
+-        if (hasFocus()) {
++        if (hasFocus() && !QtPeerPainter.available()) {
+             paintFocus(g,
+                        focusRect.x,
+                        focusRect.y,
+@@ -343,6 +343,10 @@
+     // You'll note this looks suspiciously like paintBorder
+     public void paintCheckbox(Graphics g,
+                               int x, int y, int w, int h) {
++        if (QtPeerPainter.indicator(g, x, y, w, h, false,
++                QtPeerPainter.state(isEnabled(), armed, hasFocus(), selected))) {
++            return;
++        }
+         boolean useBufferedImage = false;
+         BufferedImage buffer = null;
+         Graphics2D g2 = null;
+@@ -394,6 +398,10 @@
+     }
+ 
+     public void paintRadioButton(Graphics g, int x, int y, int w, int h) {
++        if (QtPeerPainter.indicator(g, x, y, w, h, true,
++                QtPeerPainter.state(isEnabled(), armed, hasFocus(), selected))) {
++            return;
++        }
+ 
+         g.setColor((armed | selected) ? darkShadow : lightShadow);
+         g.drawArc(x-1, y-1, w+2, h+2, 45, 180);
+@@ -414,9 +422,14 @@
+ 
+         if(isEnabled()) {
+             /*** paint the text normally */
+-            g.setColor(getPeerForeground());
++            g.setColor(labelColor());
+             BasicGraphicsUtils.drawStringUnderlineCharAt(g,text,mnemonicIndex , textRect.x , textRect.y + fm.getAscent() );
+         }
++        else if (QtPeerPainter.available()) {
++            g.setColor(SystemColor.textInactiveText);
++            BasicGraphicsUtils.drawStringUnderlineCharAt(g,text, mnemonicIndex,
++                                                         textRect.x, textRect.y + fm.getAscent());
++        }
+         else {
+             /*** paint the text disabled ***/
+             g.setColor(getPeerBackground().brighter());
+@@ -429,6 +442,19 @@
+         }
+     }
+ 
++    private Color labelColor() {
++        if (target.isForegroundSet()) {
++            Color fg = getPeerForeground();
++            if (fg != null) {
++                return fg;
++            }
++        }
++        if (QtPeerPainter.available()) {
++            return SystemColor.windowText;
++        }
++        return getPeerForeground();
++    }
++
+     // TODO: copied directly from XButtonPeer.  Should probably be shared
+     protected void paintFocus(Graphics g, int x, int y, int w, int h) {
+         g.setColor(focusColor);
+diff -Naur old27/src/java.desktop/unix/classes/sun/awt/X11/XChoicePeer.java new27/src/java.desktop/unix/classes/sun/awt/X11/XChoicePeer.java
+--- old27/src/java.desktop/unix/classes/sun/awt/X11/XChoicePeer.java	2026-10-24 18:51:34.000000000 +0200
++++ new27/src/java.desktop/unix/classes/sun/awt/X11/XChoicePeer.java	2026-12-02 10:31:17.220917901 +0100
+@@ -38,6 +38,7 @@
+ import java.awt.AWTEvent;
+ import java.awt.Insets;
+ import java.awt.Font;
++import java.awt.SystemColor;
+ 
+ import java.awt.peer.ChoicePeer;
+ 
+@@ -599,11 +600,15 @@
+         flush();
+         Dimension size = getPeerSize();
+         // TODO: when mouse is down over button, widget should be drawn depressed
+-        g.setColor(getPeerBackground());
+-        g.fillRect(0, 0, width, height);
++        boolean qt = QtPeerPainter.choice(g, width, height,
++                QtPeerPainter.state(isEnabled(), false, hasFocus(), false));
++        if (!qt) {
++            g.setColor(getPeerBackground());
++            g.fillRect(0, 0, width, height);
+ 
+-        drawMotif3DRect(g, 1, 1, width-2, height-2, false);
+-        drawMotif3DRect(g, width - WIDGET_OFFSET, (height / 2) - 3, 12, 6, false);
++            drawMotif3DRect(g, 1, 1, width-2, height-2, false);
++            drawMotif3DRect(g, width - WIDGET_OFFSET, (height / 2) - 3, 12, 6, false);
++        }
+ 
+         if (!helper.isEmpty() && helper.getSelectedIndex() != -1) {
+             g.setFont(getPeerFont());
+@@ -612,7 +617,11 @@
+             if (lbl != null && drawSelectedItem) {
+                 g.setClip(1, 1, width - WIDGET_OFFSET - 2, height);
+                 if (isEnabled()) {
+-                    g.setColor(getPeerForeground());
++                    g.setColor(choiceTextColor());
++                    g.drawString(lbl, 5, (height + fm.getMaxAscent()-fm.getMaxDescent())/2);
++                }
++                else if (qt) {
++                    g.setColor(SystemColor.textInactiveText);
+                     g.drawString(lbl, 5, (height + fm.getMaxAscent()-fm.getMaxDescent())/2);
+                 }
+                 else {
+@@ -624,7 +633,7 @@
+                 g.setClip(0, 0, width, height);
+             }
+         }
+-        if (hasFocus()) {
++        if (!qt && hasFocus()) {
+             paintFocus(g,focusInsets.left,focusInsets.top,size.width-(focusInsets.left+focusInsets.right)-1,size.height-(focusInsets.top+focusInsets.bottom)-1);
+         }
+         if (unfurled) {
+@@ -639,6 +648,19 @@
+         g.drawRect(x,y,w,h);
+     }
+ 
++    private Color choiceTextColor() {
++        if (target.isForegroundSet()) {
++            Color fg = getPeerForeground();
++            if (fg != null) {
++                return fg;
++            }
++        }
++        if (QtPeerPainter.available()) {
++            return SystemColor.textText;
++        }
++        return getPeerForeground();
++    }
++
+ 
+ 
+     /*
+diff -Naur old27/src/java.desktop/unix/classes/sun/awt/X11/XTextAreaPeer.java new27/src/java.desktop/unix/classes/sun/awt/X11/XTextAreaPeer.java
+--- old27/src/java.desktop/unix/classes/sun/awt/X11/XTextAreaPeer.java	2026-10-24 18:51:34.000000000 +0200
++++ new27/src/java.desktop/unix/classes/sun/awt/X11/XTextAreaPeer.java	2026-12-02 10:31:17.221008632 +0100
+@@ -361,7 +361,11 @@
+ //          }
+         if (jtext != null) {
+             jtext.setBackground(c);
+-            jtext.setSelectedTextColor(c);
++            if (QtPeerPainter.available()) {
++                jtext.setSelectedTextColor(SystemColor.textHighlightText);
++            } else {
++                jtext.setSelectedTextColor(c);
++            }
+         }
+ //          repaintText();
+     }
+@@ -374,8 +378,13 @@
+ //          }
+         if (jtext != null) {
+             jtext.setForeground(foreground);
+-            jtext.setSelectionColor(foreground);
+-            jtext.setCaretColor(foreground);
++            if (QtPeerPainter.available()) {
++                jtext.setSelectionColor(SystemColor.textHighlight);
++                jtext.setCaretColor(foreground != null ? foreground : SystemColor.textText);
++            } else {
++                jtext.setSelectionColor(foreground);
++                jtext.setCaretColor(foreground);
++            }
+         }
+ //          repaintText();
+     }
+@@ -540,6 +549,13 @@
+ 
+             JTextArea editor = jta;
+ 
++            if (QtPeerPainter.available()) {
++                editor.setOpaque(false);
++                editor.setBorder(new EmptyBorder(2, 4, 2, 4));
++                editor.setMargin(new Insets(2, 4, 2, 4));
++                return;
++            }
++
+             UIDefaults uidefaults = XToolkit.getUIDefaults();
+ 
+             String prefix = getPropertyPrefix();
+@@ -610,6 +626,16 @@
+         protected Caret createCaret() {
+             return new XAWTCaret();
+         }
++
++        @Override
++        public void update(Graphics g, JComponent c) {
++            if (QtPeerPainter.textArea(g, c.getWidth(), c.getHeight(),
++                    QtPeerPainter.state(c.isEnabled(), false, c.hasFocus(), false))) {
++                paint(g, c);
++                return;
++            }
++            super.update(g, c);
++        }
+     }
+ 
+     @SuppressWarnings("serial") // JDK-implementation class
+@@ -1106,7 +1132,12 @@
+             setDoubleBuffered(true);
+             jt.addFocusListener(this);
+             AWTAccessor.getComponentAccessor().setParent(this,parent);
+-            setViewportBorder(new BevelBorder(false,SystemColor.controlDkShadow,SystemColor.controlLtHighlight) );
++            if (QtPeerPainter.available()) {
++                setViewportBorder(new EmptyBorder(0, 0, 0, 0));
++                setBackground(SystemColor.window);
++            } else {
++                setViewportBorder(new BevelBorder(false,SystemColor.controlDkShadow,SystemColor.controlLtHighlight) );
++            }
+             this.jtext = jt;
+             setFocusable(false);
+             addNotify();
+@@ -1127,6 +1158,9 @@
+ 
+         @Override
+         public void focusGained(FocusEvent e) {
++            if (QtPeerPainter.available()) {
++                return;
++            }
+             Graphics g = getGraphics();
+             Rectangle r = getViewportBorderBounds();
+             g.setColor(focus);
+@@ -1136,6 +1170,9 @@
+ 
+         @Override
+         public void focusLost(FocusEvent e) {
++            if (QtPeerPainter.available()) {
++                return;
++            }
+             Graphics g = getGraphics();
+             Rectangle r = getViewportBorderBounds();
+             g.setColor(control);
+diff -Naur old27/src/java.desktop/unix/classes/sun/awt/X11/XTextFieldPeer.java new27/src/java.desktop/unix/classes/sun/awt/X11/XTextFieldPeer.java
+--- old27/src/java.desktop/unix/classes/sun/awt/X11/XTextFieldPeer.java	2026-10-24 18:51:34.000000000 +0200
++++ new27/src/java.desktop/unix/classes/sun/awt/X11/XTextFieldPeer.java	2026-12-02 10:31:17.221097563 +0100
+@@ -42,6 +42,7 @@
+ import javax.swing.JTextField;
+ import javax.swing.JComponent;
+ import javax.swing.border.Border;
++import javax.swing.border.EmptyBorder;
+ import com.sun.java.swing.plaf.motif.*;
+ import java.awt.im.InputMethodRequests;
+ 
+@@ -254,7 +255,11 @@
+             if (xtext.getBackground() != c) {
+                 xtext.setBackground(c);
+             }
+-            xtext.setSelectedTextColor(c);
++            if (QtPeerPainter.available()) {
++                xtext.setSelectedTextColor(SystemColor.textHighlightText);
++            } else {
++                xtext.setSelectedTextColor(c);
++            }
+         }
+         repaintText();
+     }
+@@ -266,8 +271,13 @@
+             if (xtext.getForeground() != c) {
+                 xtext.setForeground(foreground);
+             }
+-            xtext.setSelectionColor(foreground);
+-            xtext.setCaretColor(foreground);
++            if (QtPeerPainter.available()) {
++                xtext.setSelectionColor(SystemColor.textHighlight);
++                xtext.setCaretColor(foreground != null ? foreground : SystemColor.textText);
++            } else {
++                xtext.setSelectionColor(foreground);
++                xtext.setCaretColor(foreground);
++            }
+         }
+         repaintText();
+     }
+@@ -460,6 +470,13 @@
+ 
+             JTextField editor = jtf;
+ 
++            if (QtPeerPainter.available()) {
++                editor.setOpaque(false);
++                editor.setBorder(new EmptyBorder(0, 0, 0, 0));
++                editor.setMargin(new Insets(2, 6, 2, 6));
++                return;
++            }
++
+             UIDefaults uidefaults = XToolkit.getUIDefaults();
+ 
+             String prefix = getPropertyPrefix();
+@@ -531,6 +548,16 @@
+         protected Caret createCaret() {
+             return new XTextAreaPeer.XAWTCaret();
+         }
++
++        @Override
++        public void update(Graphics g, JComponent c) {
++            if (QtPeerPainter.lineEdit(g, c.getWidth(), c.getHeight(),
++                    QtPeerPainter.state(c.isEnabled(), false, c.hasFocus(), false))) {
++                paint(g, c);
++                return;
++            }
++            super.update(g, c);
++        }
+     }
+ 
+     @SuppressWarnings("serial") // JDK-implementation class
+diff -Naur old27/src/java.desktop/unix/classes/sun/awt/X11/XToolkit.java new27/src/java.desktop/unix/classes/sun/awt/X11/XToolkit.java
+--- old27/src/java.desktop/unix/classes/sun/awt/X11/XToolkit.java	2026-10-24 18:51:34.000000000 +0200
++++ new27/src/java.desktop/unix/classes/sun/awt/X11/XToolkit.java	2026-12-02 10:31:17.220644188 +0100
+@@ -254,6 +254,9 @@
+ 
+     @Override
+     public void loadSystemColors(int[] systemColors) {
++        if (QtPeerPainter.loadSystemColors(systemColors)) {
++            return;
++        }
+         nativeLoadSystemColors(systemColors);
+         MotifColorUtilities.loadSystemColors(systemColors);
+     }
+@@ -1091,8 +1094,10 @@
+     @Override
+     public FileDialogPeer createFileDialog(FileDialog target) {
+         FileDialogPeer peer = null;
++        if (QtPeerPainter.available()) {
++            peer = new QtFileDialogPeer(target);
+         // The current GtkFileChooser is available from GTK+ 2.4
+-        if (!getSunAwtDisableGtkFileDialogs() &&
++        } else if (!getSunAwtDisableGtkFileDialogs() &&
+                       (checkGtkVersion(2, 4, 0) || checkGtkVersion(3, 0, 0))) {
+             peer = new GtkFileDialogPeer(target);
+         } else {
+diff -Naur old27/src/java.desktop/unix/native/libawt_qt/qt_awt.cpp new27/src/java.desktop/unix/native/libawt_qt/qt_awt.cpp
+--- old27/src/java.desktop/unix/native/libawt_qt/qt_awt.cpp	1970-01-01 01:00:00.000000000 +0100
++++ new27/src/java.desktop/unix/native/libawt_qt/qt_awt.cpp	2026-12-02 10:31:17.225095944 +0100
+@@ -0,0 +1,1289 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++#include <jni.h>
++
++#include <QAbstractItemView>
++#include <QApplication>
++#include <QColorDialog>
++#include <QFileDialog>
++#include <QFileInfo>
++#include <QFileSystemModel>
++#include <QFontDialog>
++#include <QFontMetrics>
++#include <QFrame>
++#include <QIcon>
++#include <QImage>
++#include <QLineEdit>
++#include <QMessageBox>
++#include <QPlainTextEdit>
++#include <QMetaObject>
++#include <QPainter>
++#include <QPixmap>
++#include <QPushButton>
++#include <QSlider>
++#include <QSortFilterProxyModel>
++#include <QStyle>
++#include <QStyleOption>
++#include <QTabBar>
++#include <QThread>
++
++#include <algorithm>
++#include <chrono>
++#include <condition_variable>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <mutex>
++#include <optional>
++#include <thread>
++#include <type_traits>
++#include <vector>
++
++namespace {
++
++constexpr int kButton = 1;
++constexpr int kButtonBevel = 2;
++constexpr int kCheckbox = 3;
++constexpr int kRadio = 4;
++constexpr int kLineEdit = 5;
++constexpr int kTextArea = 6;
++constexpr int kComboBox = 7;
++constexpr int kListItem = 8;
++constexpr int kHeader = 9;
++constexpr int kScrollBarH = 10;
++constexpr int kScrollBarV = 11;
++constexpr int kSliderH = 12;
++constexpr int kSliderV = 13;
++constexpr int kProgressH = 14;
++constexpr int kProgressV = 15;
++constexpr int kTab = 16;
++constexpr int kMenuItem = 17;
++constexpr int kMenuBarItem = 18;
++constexpr int kCheckMenu = 19;
++constexpr int kRadioMenu = 20;
++constexpr int kSeparatorH = 21;
++constexpr int kSeparatorV = 22;
++constexpr int kToolButton = 23;
++constexpr int kSpinUp = 24;
++constexpr int kSpinDown = 25;
++constexpr int kGroupBox = 26;
++constexpr int kTooltip = 27;
++constexpr int kFocusFrame = 28;
++constexpr int kArrowUp = 29;
++constexpr int kArrowDown = 30;
++constexpr int kArrowLeft = 31;
++constexpr int kArrowRight = 32;
++constexpr int kSplitterH = 33;
++constexpr int kSplitterV = 34;
++constexpr int kMenuBar = 35;
++constexpr int kPopupMenu = 36;
++constexpr int kBranch = 37;
++
++constexpr int kEnabled = 1;
++constexpr int kHover = 2;
++constexpr int kPressed = 4;
++constexpr int kFocus = 8;
++constexpr int kOn = 16;
++constexpr int kSelected = 32;
++constexpr int kDefaultButton = 64;
++
++constexpr int kSubGroove = 1;
++constexpr int kSubSlider = 2;
++constexpr int kSubAddLine = 3;
++constexpr int kSubSubLine = 4;
++
++constexpr int kFileOpen = 0;
++constexpr int kFileSave = 1;
++constexpr int kFileDirectory = 2;
++
++constexpr int kMsgInfo = 0;
++constexpr int kMsgWarning = 1;
++constexpr int kMsgError = 2;
++constexpr int kMsgQuestion = 3;
++
++constexpr int kMaxEdge = 4096;
++
++JavaVM *g_vm = nullptr;
++QObject *g_host = nullptr;
++std::once_flag g_once;
++std::mutex g_mu;
++std::condition_variable g_cv;
++bool g_ready = false;
++bool g_failed = false;
++bool g_logged = false;
++
++bool debug()
++{
++	const char *value = std::getenv("QT_AWT_DEBUG");
++	return value != nullptr && value[0] != '\0' && value[0] != '0';
++}
++
++bool displayAvailable()
++{
++	const char *platform = std::getenv("QT_QPA_PLATFORM");
++	if (platform != nullptr && platform[0] != '\0') {
++		return true;
++	}
++	const char *display = std::getenv("DISPLAY");
++	if (display != nullptr && display[0] != '\0') {
++		return true;
++	}
++	const char *wayland = std::getenv("WAYLAND_DISPLAY");
++	return wayland != nullptr && wayland[0] != '\0';
++}
++
++void ensureApp()
++{
++	if (g_ready || g_failed) {
++		return;
++	}
++	if (!displayAvailable()) {
++		return;
++	}
++	std::call_once(g_once, [] {
++		if (QCoreApplication::instance() != nullptr) {
++			auto *app = qobject_cast<QApplication *>(QCoreApplication::instance());
++			if (app == nullptr) {
++				g_failed = true;
++				return;
++			}
++			app->setQuitOnLastWindowClosed(false);
++			g_host = app;
++			g_ready = true;
++			return;
++		}
++		std::thread([] {
++			if (QCoreApplication::instance() != nullptr) {
++				g_host = QCoreApplication::instance();
++				{
++					std::lock_guard<std::mutex> lock(g_mu);
++					g_ready = true;
++				}
++				g_cv.notify_all();
++				return;
++			}
++			static int argc = 1;
++			static char arg0[] = "java";
++			static char *argv[] = {arg0, nullptr};
++			QApplication app(argc, argv);
++			app.setQuitOnLastWindowClosed(false);
++			g_host = &app;
++			if (debug() && !g_logged) {
++				g_logged = true;
++				QStyle *style = app.style();
++				std::fprintf(stderr, "awt_qt: style=%s class=%s font=%s %d\n",
++						qPrintable(style->objectName()),
++						style->metaObject()->className(),
++						qPrintable(app.font().family()),
++						app.font().pointSize());
++				std::fflush(stderr);
++			}
++			{
++				std::lock_guard<std::mutex> lock(g_mu);
++				g_ready = true;
++			}
++			g_cv.notify_all();
++			app.exec();
++		}).detach();
++		std::unique_lock<std::mutex> lock(g_mu);
++		if (!g_cv.wait_for(lock, std::chrono::seconds(10), [] { return g_ready; })) {
++			g_failed = true;
++		}
++	});
++}
++
++template <typename F>
++auto invoke(F &&fn) -> decltype(fn())
++{
++	using R = decltype(fn());
++	ensureApp();
++	if (!g_ready || g_failed || g_host == nullptr) {
++		if constexpr (std::is_void_v<R>) {
++			return;
++		} else {
++			return R{};
++		}
++	}
++	if (QThread::currentThread() == g_host->thread()) {
++		return fn();
++	}
++	if constexpr (std::is_void_v<R>) {
++		QMetaObject::invokeMethod(g_host, std::forward<F>(fn), Qt::BlockingQueuedConnection);
++	} else {
++		R result{};
++		QMetaObject::invokeMethod(g_host, [&] { result = fn(); }, Qt::BlockingQueuedConnection);
++		return result;
++	}
++}
++
++QString fromJava(JNIEnv *env, jstring text)
++{
++	if (text == nullptr) {
++		return {};
++	}
++	const jsize length = env->GetStringLength(text);
++	const jchar *chars = env->GetStringChars(text, nullptr);
++	if (chars == nullptr) {
++		return {};
++	}
++	QString result = QString::fromUtf16(reinterpret_cast<const char16_t *>(chars), length);
++	env->ReleaseStringChars(text, chars);
++	return result;
++}
++
++jstring toJava(JNIEnv *env, const QString &text)
++{
++	return env->NewString(reinterpret_cast<const jchar *>(text.utf16()), static_cast<jsize>(text.size()));
++}
++
++QStyle::State visualState(int state, bool horizontal)
++{
++	QStyle::State flags = QStyle::State_None;
++	if (state & kEnabled) {
++		flags |= QStyle::State_Enabled | QStyle::State_Active;
++	}
++	if (state & kHover) {
++		flags |= QStyle::State_MouseOver;
++	}
++	if (state & kPressed) {
++		flags |= QStyle::State_Sunken;
++	} else if (state & kEnabled) {
++		flags |= QStyle::State_Raised;
++	}
++	if (state & kFocus) {
++		flags |= QStyle::State_HasFocus | QStyle::State_KeyboardFocusChange;
++	}
++	if (state & kOn) {
++		flags |= QStyle::State_On;
++	} else {
++		flags |= QStyle::State_Off;
++	}
++	if (state & kSelected) {
++		flags |= QStyle::State_Selected;
++	}
++	if (horizontal) {
++		flags |= QStyle::State_Horizontal;
++	}
++	return flags;
++}
++
++void initOption(QStyleOption &option, const QRect &rect, QStyle::State state, QWidget *widget = nullptr)
++{
++	option.rect = rect;
++	option.state = state;
++	option.direction = qApp->layoutDirection();
++	option.palette = qApp->palette();
++	option.palette.setCurrentColorGroup((state & QStyle::State_Enabled) ? QPalette::Active : QPalette::Disabled);
++	option.fontMetrics = QFontMetrics(qApp->font());
++	option.styleObject = widget;
++}
++
++// Union picks TextField and TextArea by qobject_cast. A null widget paints
++// nothing, and a parentless QLineEdit crashes LineEditElement::draw. These
++// hosts stay offscreen: the style only needs the class and a non-null parent.
++struct StyleHosts {
++	QWidget *root = nullptr;
++	QLineEdit *line = nullptr;
++	QPlainTextEdit *area = nullptr;
++};
++
++StyleHosts &styleHosts()
++{
++	static StyleHosts hosts;
++	if (hosts.root == nullptr) {
++		hosts.root = new QWidget;
++		hosts.root->setAttribute(Qt::WA_DontShowOnScreen);
++		hosts.line = new QLineEdit(hosts.root);
++		hosts.line->setAttribute(Qt::WA_DontShowOnScreen);
++		hosts.line->setFrame(true);
++		hosts.area = new QPlainTextEdit(hosts.root);
++		hosts.area->setAttribute(Qt::WA_DontShowOnScreen);
++		hosts.area->setFrameShape(QFrame::StyledPanel);
++	}
++	return hosts;
++}
++
++QWidget *textHost(int control, int state, int w, int h)
++{
++	StyleHosts &hosts = styleHosts();
++	QWidget *widget = control == kTextArea ? static_cast<QWidget *>(hosts.area) : static_cast<QWidget *>(hosts.line);
++	widget->setEnabled((state & kEnabled) != 0);
++	widget->setFont(qApp->font());
++	widget->resize(std::max(1, w), std::max(1, h));
++	return widget;
++}
++
++bool horizontalControl(int control)
++{
++	return control == kScrollBarH || control == kSliderH || control == kProgressH || control == kSeparatorH;
++}
++
++QStyleOptionSlider rangeOption(int control, int state, int w, int h, int value, int min, int max, int page)
++{
++	QStyleOptionSlider option;
++	const bool horizontal = control == kScrollBarH || control == kSliderH;
++	const bool slider = control == kSliderH || control == kSliderV;
++	initOption(option, QRect(0, 0, w, h), visualState(state, horizontal));
++	option.orientation = horizontal ? Qt::Horizontal : Qt::Vertical;
++	option.minimum = min;
++	option.maximum = std::max(min, max);
++	option.sliderPosition = value;
++	option.sliderValue = value;
++	option.singleStep = 1;
++	option.pageStep = std::max(0, page);
++	option.tickPosition = QSlider::NoTicks;
++	option.upsideDown = control == kSliderV;
++	if (slider) {
++		option.subControls = QStyle::SC_SliderGroove | QStyle::SC_SliderHandle;
++		if (state & (kHover | kPressed)) {
++			option.activeSubControls = QStyle::SC_SliderHandle;
++		}
++	} else {
++		option.subControls = QStyle::SC_All;
++		if (state & (kHover | kPressed)) {
++			option.activeSubControls = QStyle::SC_ScrollBarSlider;
++		}
++	}
++	return option;
++}
++
++QStyle::SubControl subControl(int control, int sub)
++{
++	const bool slider = control == kSliderH || control == kSliderV;
++	switch (sub) {
++	case kSubGroove:
++		return slider ? QStyle::SC_SliderGroove : QStyle::SC_ScrollBarGroove;
++	case kSubSlider:
++		return slider ? QStyle::SC_SliderHandle : QStyle::SC_ScrollBarSlider;
++	case kSubAddLine:
++		return QStyle::SC_ScrollBarAddLine;
++	case kSubSubLine:
++		return QStyle::SC_ScrollBarSubLine;
++	default:
++		return QStyle::SC_None;
++	}
++}
++
++int subId(int control, QStyle::SubControl controlId)
++{
++	const bool slider = control == kSliderH || control == kSliderV;
++	if (slider) {
++		if (controlId == QStyle::SC_SliderGroove) {
++			return kSubGroove;
++		}
++		if (controlId == QStyle::SC_SliderHandle) {
++			return kSubSlider;
++		}
++		return 0;
++	}
++	switch (controlId) {
++	case QStyle::SC_ScrollBarGroove:
++		return kSubGroove;
++	case QStyle::SC_ScrollBarSlider:
++		return kSubSlider;
++	case QStyle::SC_ScrollBarAddLine:
++		return kSubAddLine;
++	case QStyle::SC_ScrollBarSubLine:
++		return kSubSubLine;
++	default:
++		return 0;
++	}
++}
++
++void paintControl(QPainter &painter, int control, int state, int w, int h,
++		int value, int min, int max, int page, const QString &text)
++{
++	QStyle *style = qApp->style();
++	const QRect rect(0, 0, w, h);
++	const bool horizontal = horizontalControl(control) || control == kSplitterV;
++	QStyle::State flags = visualState(state, horizontal);
++
++	switch (control) {
++	case kButton:
++	case kButtonBevel: {
++		QStyleOptionButton option;
++		initOption(option, rect, flags);
++		if (state & kDefaultButton) {
++			option.features |= QStyleOptionButton::DefaultButton;
++		}
++		if (control == kButton) {
++			option.text = text;
++			style->drawControl(QStyle::CE_PushButton, &option, &painter);
++		} else {
++			style->drawControl(QStyle::CE_PushButtonBevel, &option, &painter);
++		}
++		break;
++	}
++	case kToolButton: {
++		if ((state & (kHover | kPressed | kOn | kSelected)) == 0) {
++			flags |= QStyle::State_AutoRaise;
++		}
++		QStyleOptionToolButton option;
++		initOption(option, rect, flags);
++		option.subControls = QStyle::SC_ToolButton;
++		if (state & (kHover | kPressed)) {
++			option.activeSubControls = QStyle::SC_ToolButton;
++		}
++		option.toolButtonStyle = Qt::ToolButtonTextBesideIcon;
++		option.arrowType = Qt::NoArrow;
++		style->drawComplexControl(QStyle::CC_ToolButton, &option, &painter);
++		break;
++	}
++	case kCheckbox:
++	case kRadio: {
++		QStyleOptionButton option;
++		initOption(option, rect, flags);
++		style->drawPrimitive(control == kCheckbox ? QStyle::PE_IndicatorCheckBox
++							   : QStyle::PE_IndicatorRadioButton,
++				&option, &painter);
++		break;
++	}
++	case kLineEdit:
++	case kTextArea: {
++		flags &= ~QStyle::State_Raised;
++		flags |= QStyle::State_Sunken;
++		QWidget *widget = textHost(control, state, w, h);
++		QStyleOptionFrame option;
++		initOption(option, rect, flags, widget);
++		option.lineWidth = style->pixelMetric(QStyle::PM_DefaultFrameWidth, &option, widget);
++		option.midLineWidth = 0;
++		option.frameShape = QFrame::StyledPanel;
++		option.state = flags;
++		style->drawPrimitive(QStyle::PE_PanelLineEdit, &option, &painter, widget);
++		break;
++	}
++	case kComboBox: {
++		QStyleOptionComboBox option;
++		initOption(option, rect, flags);
++		option.subControls = QStyle::SC_All;
++		option.frame = true;
++		option.editable = false;
++		if (state & (kHover | kPressed)) {
++			option.activeSubControls = QStyle::SC_ComboBoxArrow;
++		}
++		style->drawComplexControl(QStyle::CC_ComboBox, &option, &painter);
++		break;
++	}
++	case kListItem: {
++		QStyleOptionViewItem option;
++		initOption(option, rect, flags);
++		option.text = text;
++		option.features = QStyleOptionViewItem::HasDisplay;
++		option.showDecorationSelected = true;
++		style->drawPrimitive(QStyle::PE_PanelItemViewItem, &option, &painter);
++		break;
++	}
++	case kHeader: {
++		QStyleOptionHeader option;
++		initOption(option, rect, flags);
++		option.text = text;
++		option.position = QStyleOptionHeader::Middle;
++		option.textAlignment = Qt::AlignLeft | Qt::AlignVCenter;
++		style->drawControl(QStyle::CE_Header, &option, &painter);
++		break;
++	}
++	case kScrollBarH:
++	case kScrollBarV:
++	case kSliderH:
++	case kSliderV: {
++		QStyleOptionSlider option = rangeOption(control, state, w, h, value, min, max, page);
++		const bool slider = control == kSliderH || control == kSliderV;
++		style->drawComplexControl(slider ? QStyle::CC_Slider : QStyle::CC_ScrollBar, &option, &painter);
++		break;
++	}
++	case kProgressH:
++	case kProgressV: {
++		QStyleOptionProgressBar option;
++		initOption(option, rect, visualState(state, control == kProgressH));
++		option.minimum = min;
++		option.maximum = std::max(min, max);
++		option.progress = value;
++		option.text = text;
++		option.textVisible = !text.isEmpty();
++		option.textAlignment = Qt::AlignCenter;
++		style->drawControl(QStyle::CE_ProgressBar, &option, &painter);
++		break;
++	}
++	case kTab: {
++		QStyleOptionTab option;
++		initOption(option, rect, flags);
++		switch (value) {
++		case 1:
++			option.shape = QTabBar::RoundedSouth;
++			break;
++		case 2:
++			option.shape = QTabBar::RoundedWest;
++			break;
++		case 3:
++			option.shape = QTabBar::RoundedEast;
++			break;
++		default:
++			option.shape = QTabBar::RoundedNorth;
++			break;
++		}
++		switch (page) {
++		case 0:
++			option.position = QStyleOptionTab::OnlyOneTab;
++			break;
++		case 1:
++			option.position = QStyleOptionTab::Beginning;
++			break;
++		case 3:
++			option.position = QStyleOptionTab::End;
++			break;
++		default:
++			option.position = QStyleOptionTab::Middle;
++			break;
++		}
++		option.selectedPosition = QStyleOptionTab::NotAdjacent;
++		// TabElement draws nothing when the option text is empty. A zero-width
++		// space makes the chrome valid. The shape control does not paint that
++		// text, so Swing still owns the tab title.
++		option.text = text.isEmpty() ? QString(QChar(0x200b)) : text;
++		style->drawControl(QStyle::CE_TabBarTabShape, &option, &painter);
++		break;
++	}
++	case kMenuItem:
++	case kMenuBarItem:
++	case kCheckMenu:
++	case kRadioMenu: {
++		QStyleOptionMenuItem option;
++		initOption(option, rect, flags);
++		option.menuItemType = QStyleOptionMenuItem::Normal;
++		option.font = qApp->font();
++		option.text = text;
++		option.maxIconWidth = style->pixelMetric(QStyle::PM_SmallIconSize);
++		if (control == kCheckMenu) {
++			option.checkType = QStyleOptionMenuItem::NonExclusive;
++			option.checked = (state & kOn) != 0;
++			option.menuHasCheckableItems = true;
++		} else if (control == kRadioMenu) {
++			option.checkType = QStyleOptionMenuItem::Exclusive;
++			option.checked = (state & kOn) != 0;
++			option.menuHasCheckableItems = true;
++		} else {
++			option.checkType = QStyleOptionMenuItem::NotCheckable;
++		}
++		style->drawControl(control == kMenuBarItem ? QStyle::CE_MenuBarItem : QStyle::CE_MenuItem,
++				&option, &painter);
++		break;
++	}
++	case kSeparatorH: {
++		QStyleOptionMenuItem option;
++		initOption(option, rect, flags);
++		option.menuItemType = QStyleOptionMenuItem::Separator;
++		style->drawControl(QStyle::CE_MenuItem, &option, &painter);
++		break;
++	}
++	case kSeparatorV: {
++		painter.setPen(qApp->palette().color(QPalette::Mid));
++		painter.drawLine(w / 2, 0, w / 2, h);
++		break;
++	}
++	case kSpinUp:
++	case kSpinDown: {
++		QStyleOption option;
++		initOption(option, rect, flags);
++		style->drawPrimitive(control == kSpinUp ? QStyle::PE_IndicatorSpinUp : QStyle::PE_IndicatorSpinDown,
++				&option, &painter);
++		break;
++	}
++	case kGroupBox: {
++		QStyleOptionGroupBox option;
++		initOption(option, rect, flags);
++		option.text = text;
++		option.subControls = QStyle::SC_GroupBoxFrame | QStyle::SC_GroupBoxLabel;
++		style->drawComplexControl(QStyle::CC_GroupBox, &option, &painter);
++		break;
++	}
++	case kTooltip: {
++		painter.fillRect(rect, qApp->palette().color(QPalette::ToolTipBase));
++		QStyleOptionFrame option;
++		initOption(option, rect, flags | QStyle::State_Raised);
++		style->drawPrimitive(QStyle::PE_PanelTipLabel, &option, &painter);
++		break;
++	}
++	case kFocusFrame: {
++		QStyleOptionFocusRect option;
++		initOption(option, rect, flags);
++		style->drawPrimitive(QStyle::PE_FrameFocusRect, &option, &painter);
++		break;
++	}
++	case kArrowUp:
++	case kArrowDown:
++	case kArrowLeft:
++	case kArrowRight: {
++		QStyle::PrimitiveElement element = QStyle::PE_IndicatorArrowUp;
++		if (control == kArrowDown) {
++			element = QStyle::PE_IndicatorArrowDown;
++		} else if (control == kArrowLeft) {
++			element = QStyle::PE_IndicatorArrowLeft;
++		} else if (control == kArrowRight) {
++			element = QStyle::PE_IndicatorArrowRight;
++		}
++		QStyleOption option;
++		initOption(option, rect, flags);
++		style->drawPrimitive(element, &option, &painter);
++		break;
++	}
++	case kSplitterH:
++	case kSplitterV: {
++		QStyleOption option;
++		initOption(option, rect, visualState(state, control == kSplitterV));
++		style->drawControl(QStyle::CE_Splitter, &option, &painter);
++		break;
++	}
++	case kMenuBar:
++	case kPopupMenu: {
++		QStyleOption option;
++		initOption(option, rect, flags);
++		style->drawPrimitive(control == kMenuBar ? QStyle::PE_PanelMenuBar : QStyle::PE_PanelMenu,
++				&option, &painter);
++		break;
++	}
++	case kBranch: {
++		QStyleOption option;
++		flags |= QStyle::State_Children | QStyle::State_Item;
++		if (state & kOn) {
++			flags |= QStyle::State_Open;
++		}
++		initOption(option, rect, flags);
++		style->drawPrimitive(QStyle::PE_IndicatorBranch, &option, &painter);
++		break;
++	}
++	default:
++		painter.fillRect(rect, qApp->palette().color(QPalette::Window));
++		break;
++	}
++}
++
++std::vector<jint> pixelsOf(const QImage &image)
++{
++	QImage argb = image.convertToFormat(QImage::Format_ARGB32);
++	const int w = argb.width();
++	const int h = argb.height();
++	std::vector<jint> pixels(static_cast<size_t>(w) * static_cast<size_t>(h));
++	for (int y = 0; y < h; ++y) {
++		const auto *line = reinterpret_cast<const quint32 *>(argb.constScanLine(y));
++		for (int x = 0; x < w; ++x) {
++			pixels[static_cast<size_t>(y) * static_cast<size_t>(w) + static_cast<size_t>(x)] =
++					static_cast<jint>(line[x]);
++		}
++	}
++	return pixels;
++}
++
++std::vector<jint> render(int control, int state, int w, int h, int value, int min, int max, int page, const QString &text)
++{
++	if (w <= 0 || h <= 0 || w > kMaxEdge || h > kMaxEdge) {
++		return {};
++	}
++	QImage image(w, h, QImage::Format_ARGB32_Premultiplied);
++	image.fill(0);
++	{
++		QPainter painter(&image);
++		paintControl(painter, control, state, w, h, value, min, max, page, text);
++	}
++	return pixelsOf(image);
++}
++
++int metricOf(int id)
++{
++	QStyle *style = qApp->style();
++	QStyle::PixelMetric metric = QStyle::PM_ButtonMargin;
++	int fallback = 4;
++	switch (id) {
++	case 1:
++		metric = QStyle::PM_ButtonMargin;
++		fallback = 4;
++		break;
++	case 2:
++		metric = QStyle::PM_IndicatorWidth;
++		fallback = 16;
++		break;
++	case 3:
++		metric = QStyle::PM_IndicatorHeight;
++		fallback = 16;
++		break;
++	case 4:
++		metric = QStyle::PM_ExclusiveIndicatorWidth;
++		fallback = 16;
++		break;
++	case 5:
++		metric = QStyle::PM_ExclusiveIndicatorHeight;
++		fallback = 16;
++		break;
++	case 6:
++		metric = QStyle::PM_ScrollBarExtent;
++		fallback = 12;
++		break;
++	case 7:
++		metric = QStyle::PM_SliderThickness;
++		fallback = 16;
++		break;
++	case 8:
++		metric = QStyle::PM_SliderLength;
++		fallback = 16;
++		break;
++	case 9:
++		return std::max(18, QFontMetrics(qApp->font()).height() + 8);
++	case 10:
++		metric = QStyle::PM_SplitterWidth;
++		fallback = 6;
++		break;
++	case 11:
++		metric = QStyle::PM_DefaultFrameWidth;
++		fallback = 2;
++		break;
++	case 12:
++		metric = QStyle::PM_MenuHMargin;
++		fallback = 2;
++		break;
++	case 13:
++		metric = QStyle::PM_MenuVMargin;
++		fallback = 2;
++		break;
++	case 14:
++		return QFontMetrics(qApp->font()).height() + std::max(0, style->pixelMetric(QStyle::PM_HeaderMargin)) * 2;
++	case 15:
++		metric = QStyle::PM_SmallIconSize;
++		fallback = 16;
++		break;
++	case 16:
++		metric = QStyle::PM_CheckBoxLabelSpacing;
++		fallback = 6;
++		break;
++	case 17:
++		metric = QStyle::PM_MenuButtonIndicator;
++		fallback = 12;
++		break;
++	case 18:
++		metric = QStyle::PM_TabBarTabHSpace;
++		fallback = 12;
++		break;
++	case 19:
++		metric = QStyle::PM_TabBarTabVSpace;
++		fallback = 6;
++		break;
++	default:
++		return 0;
++	}
++	const int value = style->pixelMetric(metric);
++	return value > 0 ? value : fallback;
++}
++
++struct JniScope {
++	JavaVM *vm;
++	JNIEnv *env = nullptr;
++	bool detach = false;
++	explicit JniScope(JavaVM *javaVm) : vm(javaVm)
++	{
++		if (vm == nullptr) {
++			return;
++		}
++		if (vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_8) == JNI_EDETACHED) {
++			if (vm->AttachCurrentThread(reinterpret_cast<void **>(&env), nullptr) == JNI_OK) {
++				detach = true;
++			} else {
++				env = nullptr;
++			}
++		}
++	}
++	~JniScope()
++	{
++		if (detach && vm != nullptr) {
++			vm->DetachCurrentThread();
++		}
++	}
++};
++
++bool acceptName(JNIEnv *env, jobject filter, const QString &directory, const QString &name)
++{
++	if (env == nullptr || filter == nullptr || name.isEmpty()) {
++		return true;
++	}
++	if (env->PushLocalFrame(8) < 0) {
++		return true;
++	}
++	bool accepted = false;
++	jclass fileClass = env->FindClass("java/io/File");
++	jmethodID constructor = fileClass == nullptr ? nullptr : env->GetMethodID(fileClass, "<init>", "(Ljava/lang/String;)V");
++	jstring path = toJava(env, directory);
++	jobject file = (constructor != nullptr && path != nullptr) ? env->NewObject(fileClass, constructor, path) : nullptr;
++	jstring jname = toJava(env, name);
++	jclass filterClass = env->GetObjectClass(filter);
++	jmethodID accept = filterClass == nullptr ? nullptr
++						  : env->GetMethodID(filterClass, "accept", "(Ljava/io/File;Ljava/lang/String;)Z");
++	if (accept != nullptr && file != nullptr && jname != nullptr && !env->ExceptionCheck()) {
++		accepted = env->CallBooleanMethod(filter, accept, file, jname) == JNI_TRUE;
++	}
++	if (env->ExceptionCheck()) {
++		env->ExceptionClear();
++		accepted = false;
++	}
++	env->PopLocalFrame(nullptr);
++	return accepted;
++}
++
++class NameFilterProxy : public QSortFilterProxyModel {
++public:
++	explicit NameFilterProxy(QObject *parent) : QSortFilterProxyModel(parent) {}
++	JNIEnv *env = nullptr;
++	jobject filter = nullptr;
++
++protected:
++	bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override
++	{
++		auto *files = qobject_cast<QFileSystemModel *>(sourceModel());
++		if (files == nullptr || filter == nullptr) {
++			return true;
++		}
++		const QModelIndex index = files->index(sourceRow, 0, sourceParent);
++		if (!index.isValid() || files->isDir(index)) {
++			return true;
++		}
++		const QFileInfo info = files->fileInfo(index);
++		return acceptName(env, filter, info.absolutePath(), info.fileName());
++	}
++};
++
++std::optional<QString> runFileDialog(int mode, const QString &title, const QString &directory,
++		const QString &nameFilter, bool multiple, jobject filter, JNIEnv *env)
++{
++	QFileDialog dialog;
++	dialog.setWindowTitle(title);
++	dialog.setWindowModality(Qt::ApplicationModal);
++	const QFileInfo info(directory);
++	if (!directory.isEmpty()) {
++		// A directory is shown as itself. A file path, including a save name
++		// that does not exist yet, selects that name in the parent directory.
++		if (info.exists() && info.isDir()) {
++			dialog.setDirectory(info.absoluteFilePath());
++		} else {
++			dialog.setDirectory(info.absolutePath());
++			if (!info.fileName().isEmpty()) {
++				dialog.selectFile(info.fileName());
++			}
++		}
++	}
++	if (!nameFilter.isEmpty()) {
++		dialog.setNameFilter(nameFilter);
++	}
++	if (mode == kFileOpen) {
++		dialog.setFileMode(multiple ? QFileDialog::ExistingFiles : QFileDialog::ExistingFile);
++	} else if (mode == kFileSave) {
++		dialog.setAcceptMode(QFileDialog::AcceptSave);
++		dialog.setFileMode(QFileDialog::AnyFile);
++	} else if (mode == kFileDirectory) {
++		dialog.setFileMode(QFileDialog::Directory);
++		dialog.setOption(QFileDialog::ShowDirsOnly, true);
++	}
++	NameFilterProxy *proxy = nullptr;
++	if (filter != nullptr) {
++		dialog.setOption(QFileDialog::DontUseNativeDialog, true);
++		QAbstractItemView *tree = dialog.findChild<QAbstractItemView *>("treeView");
++		QAbstractItemView *list = dialog.findChild<QAbstractItemView *>("listView");
++		QFileSystemModel *files = nullptr;
++		if (tree != nullptr) {
++			files = qobject_cast<QFileSystemModel *>(tree->model());
++		}
++		if (files == nullptr && list != nullptr) {
++			files = qobject_cast<QFileSystemModel *>(list->model());
++		}
++		if (files != nullptr) {
++			proxy = new NameFilterProxy(&dialog);
++			proxy->setSourceModel(files);
++			proxy->env = env;
++			proxy->filter = filter;
++			if (tree != nullptr && tree->model() == files) {
++				tree->setModel(proxy);
++			}
++			if (list != nullptr && list->model() == files) {
++				list->setModel(proxy);
++			}
++		}
++	}
++	if (dialog.exec() != QDialog::Accepted) {
++		return std::nullopt;
++	}
++	return dialog.selectedFiles().join(QLatin1Char('\n'));
++}
++
++jintArray newArray(JNIEnv *env, const std::vector<jint> &values)
++{
++	if (values.empty()) {
++		return nullptr;
++	}
++	jintArray array = env->NewIntArray(static_cast<jsize>(values.size()));
++	if (array == nullptr) {
++		return nullptr;
++	}
++	env->SetIntArrayRegion(array, 0, static_cast<jsize>(values.size()), values.data());
++	return array;
++}
++
++} // namespace
++
++extern "C" {
++
++JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *)
++{
++	g_vm = vm;
++	return JNI_VERSION_1_8;
++}
++
++JNIEXPORT jboolean JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_available0(JNIEnv *, jclass)
++{
++	try {
++		if (!displayAvailable()) {
++			return JNI_FALSE;
++		}
++		ensureApp();
++		return (g_ready && !g_failed && g_host != nullptr) ? JNI_TRUE : JNI_FALSE;
++	} catch (...) {
++		return JNI_FALSE;
++	}
++}
++
++JNIEXPORT jintArray JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_palette(JNIEnv *env, jclass, jint group)
++{
++	try {
++		std::vector<jint> colors = invoke([group] {
++			std::vector<jint> values(20, 0);
++			if (qApp == nullptr) {
++				return values;
++			}
++			QPalette::ColorGroup colorGroup = QPalette::Active;
++			if (group == 1) {
++				colorGroup = QPalette::Disabled;
++			} else if (group == 2) {
++				colorGroup = QPalette::Inactive;
++			}
++			const QPalette palette = qApp->palette();
++			const QPalette::ColorRole roles[20] = {
++				QPalette::Window, QPalette::WindowText, QPalette::Base, QPalette::Text,
++				QPalette::Button, QPalette::ButtonText, QPalette::Highlight, QPalette::HighlightedText,
++				QPalette::ToolTipBase, QPalette::ToolTipText, QPalette::Link, QPalette::LinkVisited,
++				QPalette::Light, QPalette::Mid, QPalette::Dark, QPalette::Shadow,
++				QPalette::AlternateBase, QPalette::PlaceholderText, QPalette::BrightText, QPalette::Midlight
++			};
++			for (int i = 0; i < 20; ++i) {
++				values[static_cast<size_t>(i)] = static_cast<jint>(palette.color(colorGroup, roles[i]).rgb() & 0xffffff);
++			}
++			return values;
++		});
++		return newArray(env, colors);
++	} catch (...) {
++		return nullptr;
++	}
++}
++
++JNIEXPORT jstring JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_fontFamily(JNIEnv *env, jclass)
++{
++	try {
++		QString family = invoke([] {
++			return qApp == nullptr ? QString() : qApp->font().family();
++		});
++		if (family.isEmpty()) {
++			return nullptr;
++		}
++		return toJava(env, family);
++	} catch (...) {
++		return nullptr;
++	}
++}
++
++JNIEXPORT jint JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_fontPointSize(JNIEnv *, jclass)
++{
++	try {
++		return invoke([] {
++			if (qApp == nullptr) {
++				return 0;
++			}
++			const QFont font = qApp->font();
++			if (font.pointSize() > 0) {
++				return font.pointSize();
++			}
++			if (font.pixelSize() > 0) {
++				return std::max(1, font.pixelSize() * 72 / 96);
++			}
++			return 10;
++		});
++	} catch (...) {
++		return 0;
++	}
++}
++
++JNIEXPORT jint JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_fontWeight(JNIEnv *, jclass)
++{
++	try {
++		return invoke([] { return qApp == nullptr ? 400 : qApp->font().weight(); });
++	} catch (...) {
++		return 400;
++	}
++}
++
++JNIEXPORT jboolean JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_fontItalic(JNIEnv *, jclass)
++{
++	try {
++		return invoke([] { return qApp != nullptr && qApp->font().italic(); }) ? JNI_TRUE : JNI_FALSE;
++	} catch (...) {
++		return JNI_FALSE;
++	}
++}
++
++JNIEXPORT jint JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_metric(JNIEnv *, jclass, jint id)
++{
++	try {
++		return invoke([id] { return qApp == nullptr ? 0 : metricOf(id); });
++	} catch (...) {
++		return 0;
++	}
++}
++
++JNIEXPORT jintArray JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_paint(JNIEnv *env, jclass,
++		jint control, jint state, jint w, jint h, jint value, jint min, jint max, jint page, jstring text)
++{
++	try {
++		const QString label = fromJava(env, text);
++		std::vector<jint> pixels = invoke([=] {
++			return render(control, state, w, h, value, min, max, page, label);
++		});
++		return newArray(env, pixels);
++	} catch (...) {
++		return nullptr;
++	}
++}
++
++JNIEXPORT jintArray JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_subRect(JNIEnv *env, jclass,
++		jint control, jint state, jint w, jint h, jint value, jint min, jint max, jint page, jint sub)
++{
++	try {
++		std::vector<jint> rect = invoke([=] {
++			std::vector<jint> empty;
++			if (qApp == nullptr || w <= 0 || h <= 0) {
++				return empty;
++			}
++			if (control < kScrollBarH || control > kSliderV) {
++				return empty;
++			}
++			QStyleOptionSlider option = rangeOption(control, state, w, h, value, min, max, page);
++			const bool slider = control == kSliderH || control == kSliderV;
++			const QRect found = qApp->style()->subControlRect(slider ? QStyle::CC_Slider : QStyle::CC_ScrollBar,
++					&option, subControl(control, sub));
++			return std::vector<jint>{found.x(), found.y(), found.width(), found.height()};
++		});
++		return newArray(env, rect);
++	} catch (...) {
++		return nullptr;
++	}
++}
++
++JNIEXPORT jint JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_hitTest(JNIEnv *, jclass,
++		jint control, jint state, jint w, jint h, jint value, jint min, jint max, jint page, jint x, jint y)
++{
++	try {
++		return invoke([=] {
++			if (qApp == nullptr || control < kScrollBarH || control > kSliderV) {
++				return 0;
++			}
++			QStyleOptionSlider option = rangeOption(control, state, w, h, value, min, max, page);
++			const bool slider = control == kSliderH || control == kSliderV;
++			const QStyle::SubControl found = qApp->style()->hitTestComplexControl(
++					slider ? QStyle::CC_Slider : QStyle::CC_ScrollBar, &option, QPoint(x, y));
++			return subId(control, found);
++		});
++	} catch (...) {
++		return 0;
++	}
++}
++
++JNIEXPORT jstring JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_fileDialog(JNIEnv *env, jclass,
++		jint mode, jstring title, jstring directory, jstring nameFilter, jboolean multiple, jobject filter)
++{
++	jobject global = nullptr;
++	try {
++		if (filter != nullptr) {
++			global = env->NewGlobalRef(filter);
++		}
++		const QString jtitle = fromJava(env, title);
++		const QString jdirectory = fromJava(env, directory);
++		const QString jfilter = fromJava(env, nameFilter);
++		std::optional<QString> chosen = invoke([=] {
++			JniScope scope(g_vm);
++			return runFileDialog(mode, jtitle, jdirectory, jfilter, multiple == JNI_TRUE, global, scope.env);
++		});
++		if (global != nullptr) {
++			env->DeleteGlobalRef(global);
++		}
++		if (!chosen.has_value()) {
++			return nullptr;
++		}
++		return toJava(env, *chosen);
++	} catch (...) {
++		if (global != nullptr) {
++			env->DeleteGlobalRef(global);
++		}
++		return nullptr;
++	}
++}
++
++JNIEXPORT jint JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_colorDialog(JNIEnv *env, jclass, jstring title, jint rgb)
++{
++	try {
++		const QString jtitle = fromJava(env, title);
++		return invoke([=] {
++			const QColor initial = QColor::fromRgb(static_cast<QRgb>(rgb & 0xffffff));
++			const QColor color = QColorDialog::getColor(initial, nullptr, jtitle);
++			if (!color.isValid()) {
++				return -1;
++			}
++			return static_cast<int>(color.rgb() & 0xffffff);
++		});
++	} catch (...) {
++		return -1;
++	}
++}
++
++JNIEXPORT jstring JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_fontDialog(JNIEnv *env, jclass,
++		jstring title, jstring family, jint pointSize, jint weight, jboolean italic)
++{
++	try {
++		const QString jtitle = fromJava(env, title);
++		const QString jfamily = fromJava(env, family);
++		std::optional<QString> chosen = invoke([=]() -> std::optional<QString> {
++			QFont initial(jfamily);
++			if (pointSize > 0) {
++				initial.setPointSize(pointSize);
++			}
++			if (weight > 0) {
++				initial.setWeight(static_cast<QFont::Weight>(weight));
++			}
++			initial.setItalic(italic == JNI_TRUE);
++			bool ok = false;
++			const QFont font = QFontDialog::getFont(&ok, initial, nullptr, jtitle);
++			if (!ok) {
++				return std::nullopt;
++			}
++			const int size = font.pointSize() > 0 ? font.pointSize() : 10;
++			return font.family() + QLatin1Char('\n') + QString::number(size) + QLatin1Char('\n')
++					+ QString::number(font.weight()) + QLatin1Char('\n')
++					+ (font.italic() ? QLatin1String("1") : QLatin1String("0"));
++		});
++		if (!chosen.has_value()) {
++			return nullptr;
++		}
++		return toJava(env, *chosen);
++	} catch (...) {
++		return nullptr;
++	}
++}
++
++JNIEXPORT jint JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_messageBox(JNIEnv *env, jclass,
++		jint type, jstring title, jstring text, jobjectArray buttons)
++{
++	try {
++		const QString jtitle = fromJava(env, title);
++		const QString jtext = fromJava(env, text);
++		QStringList labels;
++		const jsize count = buttons == nullptr ? 0 : env->GetArrayLength(buttons);
++		for (jsize i = 0; i < count; ++i) {
++			jstring label = static_cast<jstring>(env->GetObjectArrayElement(buttons, i));
++			labels.append(fromJava(env, label));
++			env->DeleteLocalRef(label);
++		}
++		return invoke([=] {
++			QMessageBox box;
++			box.setWindowTitle(jtitle);
++			box.setText(jtext);
++			switch (type) {
++			case kMsgWarning:
++				box.setIcon(QMessageBox::Warning);
++				break;
++			case kMsgError:
++				box.setIcon(QMessageBox::Critical);
++				break;
++			case kMsgQuestion:
++				box.setIcon(QMessageBox::Question);
++				break;
++			case kMsgInfo:
++			default:
++				box.setIcon(QMessageBox::Information);
++				break;
++			}
++			QList<QPushButton *> created;
++			for (const QString &label : labels) {
++				created.append(box.addButton(label, QMessageBox::ActionRole));
++			}
++			if (created.isEmpty()) {
++				box.addButton(QMessageBox::Ok);
++			} else {
++				box.setDefaultButton(created.first());
++			}
++			box.exec();
++			QAbstractButton *clicked = box.clickedButton();
++			for (int i = 0; i < created.size(); ++i) {
++				if (created.at(i) == clicked) {
++					return i;
++				}
++			}
++			return -1;
++		});
++	} catch (...) {
++		return -1;
++	}
++}
++
++JNIEXPORT jintArray JNICALL Java_com_sun_java_swing_plaf_qt_QtNative_themeIcon(JNIEnv *env, jclass, jstring name, jint size)
++{
++	try {
++		if (size <= 0) {
++			return nullptr;
++		}
++		const int edge = std::min(static_cast<int>(size), 512);
++		const QString iconName = fromJava(env, name);
++		std::vector<jint> pixels = invoke([=] {
++			QIcon icon = QIcon::fromTheme(iconName);
++			if (icon.isNull()) {
++				return std::vector<jint>{};
++			}
++			const QPixmap pixmap = icon.pixmap(edge, edge);
++			if (pixmap.isNull()) {
++				return std::vector<jint>{};
++			}
++			QImage image = pixmap.toImage().convertToFormat(QImage::Format_ARGB32);
++			if (image.size() != QSize(edge, edge)) {
++				image = image.scaled(edge, edge, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
++			}
++			return pixelsOf(image);
++		});
++		return newArray(env, pixels);
++	} catch (...) {
++		return nullptr;
++	}
++}
++
++} // extern "C"

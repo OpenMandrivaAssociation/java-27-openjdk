@@ -1,0 +1,210 @@
+diff -Naur old/make/modules/java.desktop/lib/AwtLibraries.gmk new/make/modules/java.desktop/lib/AwtLibraries.gmk
+--- old/make/modules/java.desktop/lib/AwtLibraries.gmk	2026-12-02 16:48:39.747117236 +0100
++++ new/make/modules/java.desktop/lib/AwtLibraries.gmk	2026-12-02 16:48:39.749105931 +0100
+@@ -272,6 +272,7 @@
+       EXTRA_SRC := $(LIBAWT_XAWT_EXTRA_SRC), \
+       EXTRA_HEADER_DIRS := $(LIBAWT_XAWT_EXTRA_HEADER_DIRS), \
+       EXCLUDES := medialib debug, \
++      EXCLUDE_FILES := gtk_interface.c gtk3_interface.c, \
+       OPTIMIZATION := LOW, \
+       CFLAGS := -DXAWT -DXAWT_HACK $(LIBAWT_XAWT_CFLAGS) \
+           $(FONTCONFIG_CFLAGS) $(CUPS_CFLAGS) $(X_CFLAGS), \
+@@ -318,6 +319,26 @@
+   ))
+ 
+   TARGETS += $(BUILD_LIBAWT_XAWT)
++
++  # GTK loader (libgtk-3) lives in its own library so the default AWT
++  # library does not carry a GTK dependency. libawt_xawt dlopens this.
++  $(eval $(call SetupJdkLibrary, BUILD_LIBAWT_GTK, \
++      NAME := awt_gtk, \
++      SRC := libawt_xawt, \
++      INCLUDE_FILES := awt/gtk_interface.c awt/gtk3_interface.c, \
++      EXTRA_HEADER_DIRS := $(LIBAWT_XAWT_EXTRA_HEADER_DIRS), \
++      OPTIMIZATION := LOW, \
++      CFLAGS := -DXAWT -DXAWT_HACK $(LIBAWT_XAWT_CFLAGS) \
++          $(FONTCONFIG_CFLAGS) $(CUPS_CFLAGS) $(X_CFLAGS), \
++      DISABLED_WARNINGS_gcc_gtk3_interface.c := parentheses type-limits \
++          unused-function, \
++      DISABLED_WARNINGS_clang_gtk3_interface.c := unused-function parentheses, \
++      JDK_LIBS := libawt java.base:libjava, \
++      LIBS_unix := $(LIBDL) $(LIBM), \
++      LIBS_linux := $(LIBPTHREAD), \
++  ))
++
++  TARGETS += $(BUILD_LIBAWT_GTK)
+ endif
+ 
+ ifeq ($(call isTargetOs, macosx), true)
+diff -Naur old/src/java.desktop/unix/native/libawt_xawt/awt/awt_gtk_bridge.c new/src/java.desktop/unix/native/libawt_xawt/awt/awt_gtk_bridge.c
+--- old/src/java.desktop/unix/native/libawt_xawt/awt/awt_gtk_bridge.c	1970-01-01 01:00:00.000000000 +0100
++++ new/src/java.desktop/unix/native/libawt_xawt/awt/awt_gtk_bridge.c	2026-12-02 16:48:39.749609558 +0100
+@@ -0,0 +1,112 @@
++/*
++ * Copyright (c) 2026, OpenMandriva Association. All rights reserved.
++ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
++ *
++ * This code is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 only, as
++ * published by the Free Software Foundation.  Oracle designates this
++ * particular file as subject to the "Classpath" exception as provided
++ * by Oracle in the LICENSE file that accompanied this code.
++ *
++ * This code is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++ * version 2 for more details (a copy is included in the LICENSE file that
++ * accompanied this code).
++ *
++ * You should have received a copy of the GNU General Public License version
++ * 2 along with this work; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
++ *
++ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
++ * or visit www.oracle.com if you need additional information or have any
++ * questions.
++ */
++
++#ifdef HEADLESS
++    #error This file should not be included in headless library
++#endif
++
++/*
++ * libawt_xawt keeps calling gtk_load() and gtk->. The GTK loader itself
++ * is in libawt_gtk.so, next to this library, so the GUI package does not
++ * need libgtk installed.
++ */
++
++#define _GNU_SOURCE
++#include <dlfcn.h>
++#include <pthread.h>
++#include <string.h>
++
++#include "gtk_interface.h"
++
++static GtkApi **real_gtk;
++static gboolean (*real_load)(JNIEnv *, GtkVersion, gboolean);
++static gboolean (*real_check)(GtkVersion);
++static int ready_ok;
++static pthread_once_t bind_once = PTHREAD_ONCE_INIT;
++
++static void bind_awt_gtk(void) {
++    Dl_info info;
++    char path[4096];
++    const char *slash;
++    size_t dirlen;
++    void *handle;
++
++    if (dladdr((void *) awt_gtk_api, &info) == 0 || info.dli_fname == NULL) {
++        return;
++    }
++    slash = strrchr(info.dli_fname, '/');
++    if (slash == NULL) {
++        if (sizeof "libawt_gtk.so" > sizeof path) {
++            return;
++        }
++        memcpy(path, "libawt_gtk.so", sizeof "libawt_gtk.so");
++    } else {
++        dirlen = (size_t) (slash - info.dli_fname);
++        if (dirlen + 1 + sizeof "libawt_gtk.so" > sizeof path) {
++            return;
++        }
++        memcpy(path, info.dli_fname, dirlen);
++        path[dirlen] = '/';
++        memcpy(path + dirlen + 1, "libawt_gtk.so", sizeof "libawt_gtk.so");
++    }
++    handle = dlopen(path, RTLD_LAZY | RTLD_LOCAL);
++    if (handle == NULL) {
++        return;
++    }
++    real_load = (gboolean (*)(JNIEnv *, GtkVersion, gboolean))
++            dlsym(handle, "gtk_load");
++    real_check = (gboolean (*)(GtkVersion)) dlsym(handle, "gtk_check_version");
++    real_gtk = (GtkApi **) dlsym(handle, "gtk");
++    if (real_load == NULL || real_check == NULL || real_gtk == NULL) {
++        return;
++    }
++    ready_ok = 1;
++}
++
++static int ensure_awt_gtk(void) {
++    pthread_once(&bind_once, bind_awt_gtk);
++    return ready_ok;
++}
++
++GtkApi *awt_gtk_api(void) {
++    if (!ensure_awt_gtk() || real_gtk == NULL) {
++        return NULL;
++    }
++    return *real_gtk;
++}
++
++gboolean awt_gtk_load(JNIEnv *env, GtkVersion version, gboolean verbose) {
++    if (!ensure_awt_gtk()) {
++        return FALSE;
++    }
++    return real_load(env, version, verbose);
++}
++
++gboolean awt_gtk_check_version(GtkVersion version) {
++    if (!ensure_awt_gtk()) {
++        return FALSE;
++    }
++    return real_check(version);
++}
+diff -Naur old/src/java.desktop/unix/native/libawt_xawt/awt/gtk3_interface.c new/src/java.desktop/unix/native/libawt_xawt/awt/gtk3_interface.c
+--- old/src/java.desktop/unix/native/libawt_xawt/awt/gtk3_interface.c	2026-12-02 16:48:39.748807208 +0100
++++ new/src/java.desktop/unix/native/libawt_xawt/awt/gtk3_interface.c	2026-12-02 16:48:39.749514147 +0100
+@@ -23,6 +23,8 @@
+  * questions.
+  */
+ 
++#define AWT_GTK_IMPLEMENTATION
++
+ #ifdef HEADLESS
+     #error This file should not be included in headless library
+ #endif
+diff -Naur old/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.c new/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.c
+--- old/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.c	2026-12-02 16:48:39.748289311 +0100
++++ new/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.c	2026-12-02 16:48:39.749277234 +0100
+@@ -23,6 +23,8 @@
+  * questions.
+  */
+ 
++#define AWT_GTK_IMPLEMENTATION
++
+ #ifdef HEADLESS
+     #error This file should not be included in headless library
+ #endif
+diff -Naur old/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.h new/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.h
+--- old/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.h	2026-12-02 16:48:39.747856165 +0100
++++ new/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.h	2026-12-02 16:49:29.231702986 +0100
+@@ -846,13 +846,25 @@
+     /* </for screencast, used only with GTK3>  */
+ } GtkApi;
+ 
+-gboolean gtk_load(JNIEnv *env, GtkVersion version, gboolean verbose);
+-gboolean gtk_check_version(GtkVersion version);
+-
+ static void (*fp_gdk_threads_init)(void);
+ static void (*fp_gdk_threads_enter)(void);
+ static void (*fp_gdk_threads_leave)(void);
+ 
++/*
++ * libawt_xawt resolves these through libawt_gtk.so. The implementation
++ * files define AWT_GTK_IMPLEMENTATION and keep the real symbols.
++ */
++#ifndef AWT_GTK_IMPLEMENTATION
++GtkApi *awt_gtk_api(void);
++#define gtk (awt_gtk_api())
++gboolean awt_gtk_load(JNIEnv *env, GtkVersion version, gboolean verbose);
++gboolean awt_gtk_check_version(GtkVersion version);
++#define gtk_load awt_gtk_load
++#define gtk_check_version awt_gtk_check_version
++#else
++gboolean gtk_load(JNIEnv *env, GtkVersion version, gboolean verbose);
++gboolean gtk_check_version(GtkVersion version);
+ extern GtkApi* gtk;
++#endif
+ 
+ #endif /* !_GTK_INTERFACE_H */
