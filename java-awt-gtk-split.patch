@@ -9,7 +9,7 @@ diff -Naur old/make/modules/java.desktop/lib/AwtLibraries.gmk new/make/modules/j
        OPTIMIZATION := LOW, \
        CFLAGS := -DXAWT -DXAWT_HACK $(LIBAWT_XAWT_CFLAGS) \
            $(FONTCONFIG_CFLAGS) $(CUPS_CFLAGS) $(X_CFLAGS), \
-@@ -318,6 +319,26 @@
+@@ -318,6 +319,27 @@
    ))
  
    TARGETS += $(BUILD_LIBAWT_XAWT)
@@ -20,7 +20,8 @@ diff -Naur old/make/modules/java.desktop/lib/AwtLibraries.gmk new/make/modules/j
 +      NAME := awt_gtk, \
 +      SRC := libawt_xawt, \
 +      INCLUDE_FILES := awt/gtk_interface.c awt/gtk3_interface.c, \
-+      EXTRA_HEADER_DIRS := $(LIBAWT_XAWT_EXTRA_HEADER_DIRS), \
++      EXTRA_HEADER_DIRS := $(LIBAWT_XAWT_EXTRA_HEADER_DIRS) \
++          common/awt, \
 +      OPTIMIZATION := LOW, \
 +      CFLAGS := -DXAWT -DXAWT_HACK $(LIBAWT_XAWT_CFLAGS) \
 +          $(FONTCONFIG_CFLAGS) $(CUPS_CFLAGS) $(X_CFLAGS), \
@@ -191,8 +192,8 @@ diff -Naur old/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.h new/
  static void (*fp_gdk_threads_leave)(void);
  
 +/*
-+ * libawt_xawt resolves these through libawt_gtk.so. The implementation
-+ * files define AWT_GTK_IMPLEMENTATION and keep the real symbols.
++ * libawt_xawt resolves gtk and gtk_load through libawt_gtk.so.
++ * Call awt_gtk_check_version(); the GtkApi member keeps its name.
 + */
 +#ifndef AWT_GTK_IMPLEMENTATION
 +GtkApi *awt_gtk_api(void);
@@ -200,7 +201,7 @@ diff -Naur old/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.h new/
 +gboolean awt_gtk_load(JNIEnv *env, GtkVersion version, gboolean verbose);
 +gboolean awt_gtk_check_version(GtkVersion version);
 +#define gtk_load awt_gtk_load
-+#define gtk_check_version awt_gtk_check_version
++/* GtkApi.gtk_check_version is a member, so that name is not a macro. */
 +#else
 +gboolean gtk_load(JNIEnv *env, GtkVersion version, gboolean verbose);
 +gboolean gtk_check_version(GtkVersion version);
@@ -208,3 +209,14 @@ diff -Naur old/src/java.desktop/unix/native/libawt_xawt/awt/gtk_interface.h new/
 +#endif
  
  #endif /* !_GTK_INTERFACE_H */
+diff -Naur old/src/java.desktop/unix/native/libawt_xawt/awt/awt_UNIXToolkit.c new/src/java.desktop/unix/native/libawt_xawt/awt/awt_UNIXToolkit.c
+--- old/src/java.desktop/unix/native/libawt_xawt/awt/awt_UNIXToolkit.c	2026-12-02 16:48:39.747856165 +0100
++++ new/src/java.desktop/unix/native/libawt_xawt/awt/awt_UNIXToolkit.c	2026-12-02 16:48:39.749277234 +0100
+@@ -52,6 +52,6 @@
+ Java_sun_awt_UNIXToolkit_check_1gtk(JNIEnv *env, jclass klass, jint version) {
+-    return (jboolean)gtk_check_version(version);
++    return (jboolean)awt_gtk_check_version(version);
+ }
+ 
+ 
+ /*
