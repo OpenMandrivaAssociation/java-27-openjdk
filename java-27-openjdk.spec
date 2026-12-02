@@ -60,7 +60,7 @@ BuildRequires:	automake
 BuildRequires:	binutils
 BuildRequires:	cups-devel
 BuildRequires:	desktop-file-utils
-BuildRequires:	fontconfig
+BuildRequires:	pkgconfig(fontconfig)
 BuildRequires:	make
 BuildRequires:	xsltproc
 BuildRequires:	zip
